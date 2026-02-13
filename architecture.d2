@@ -1,0 +1,303 @@
+# Cloud Resume Challenge — Azure Architecture
+# Dracula Theme
+
+vars: {
+  d2-config: {
+    theme-id: 200
+    dark-theme-id: 200
+    layout-engine: elk
+    pad: 40
+  }
+}
+
+# ──────────────────────────────────────────────
+# Global Styles (Dracula Palette)
+# ──────────────────────────────────────────────
+classes: {
+  purple: {
+    style: {
+      fill: "#282a36"
+      stroke: "#bd93f9"
+      stroke-width: 2
+      font-color: "#f8f8f2"
+      border-radius: 8
+    }
+  }
+  pink: {
+    style: {
+      fill: "#282a36"
+      stroke: "#ff79c6"
+      stroke-width: 2
+      font-color: "#f8f8f2"
+      border-radius: 8
+    }
+  }
+  green: {
+    style: {
+      fill: "#282a36"
+      stroke: "#50fa7b"
+      stroke-width: 2
+      font-color: "#f8f8f2"
+      border-radius: 8
+    }
+  }
+  orange: {
+    style: {
+      fill: "#282a36"
+      stroke: "#ffb86c"
+      stroke-width: 2
+      font-color: "#f8f8f2"
+      border-radius: 8
+    }
+  }
+  cyan: {
+    style: {
+      fill: "#282a36"
+      stroke: "#8be9fd"
+      stroke-width: 2
+      font-color: "#f8f8f2"
+      border-radius: 8
+    }
+  }
+  yellow: {
+    style: {
+      fill: "#282a36"
+      stroke: "#f1fa8c"
+      stroke-width: 2
+      font-color: "#f8f8f2"
+      border-radius: 8
+    }
+  }
+  red: {
+    style: {
+      fill: "#282a36"
+      stroke: "#ff5555"
+      stroke-width: 2
+      font-color: "#f8f8f2"
+      border-radius: 8
+    }
+  }
+  container-purple: {
+    style: {
+      fill: "#44475a"
+      stroke: "#bd93f9"
+      stroke-width: 2
+      font-color: "#f8f8f2"
+      border-radius: 12
+    }
+  }
+  container-pink: {
+    style: {
+      fill: "#44475a"
+      stroke: "#ff79c6"
+      stroke-width: 2
+      font-color: "#f8f8f2"
+      border-radius: 12
+    }
+  }
+  container-green: {
+    style: {
+      fill: "#44475a"
+      stroke: "#50fa7b"
+      stroke-width: 2
+      font-color: "#f8f8f2"
+      border-radius: 12
+    }
+  }
+  container-orange: {
+    style: {
+      fill: "#44475a"
+      stroke: "#ffb86c"
+      stroke-width: 2
+      font-color: "#f8f8f2"
+      border-radius: 12
+    }
+  }
+  container-cyan: {
+    style: {
+      fill: "#44475a"
+      stroke: "#8be9fd"
+      stroke-width: 2
+      font-color: "#f8f8f2"
+      border-radius: 12
+    }
+  }
+  container-yellow: {
+    style: {
+      fill: "#44475a"
+      stroke: "#f1fa8c"
+      stroke-width: 2
+      font-color: "#f8f8f2"
+      border-radius: 12
+    }
+  }
+  container-red: {
+    style: {
+      fill: "#44475a"
+      stroke: "#ff5555"
+      stroke-width: 2
+      font-color: "#f8f8f2"
+      border-radius: 12
+    }
+  }
+}
+
+# ──────────────────────────────────────────────
+# Client
+# ──────────────────────────────────────────────
+client: "Client" {
+  class: container-purple
+
+  browser: "Browser\ndineshpalli.com" {
+    class: purple
+    shape: person
+  }
+}
+
+# ──────────────────────────────────────────────
+# DNS
+# ──────────────────────────────────────────────
+dns: "DNS" {
+  class: container-orange
+
+  porkbun: "Porkbun DNS\nA + CNAME Records" {
+    class: orange
+  }
+}
+
+# ──────────────────────────────────────────────
+# Edge Network
+# ──────────────────────────────────────────────
+edge: "Edge Network" {
+  class: container-red
+
+  frontdoor: "Azure Front Door\nGlobal CDN · Auto TLS" {
+    class: red
+  }
+}
+
+# ──────────────────────────────────────────────
+# Frontend — Static Site
+# ──────────────────────────────────────────────
+frontend: "Frontend — Static Site" {
+  class: container-green
+
+  storage: "Azure Storage\n$web container" {
+    class: green
+    shape: cylinder
+  }
+
+  site: "HTML5 · CSS3 · JS\nBilingual · Dark Mode\nResponsive" {
+    class: green
+  }
+}
+
+# ──────────────────────────────────────────────
+# Backend — Serverless API
+# ──────────────────────────────────────────────
+backend: "Backend — Serverless API" {
+  class: container-pink
+
+  func: "Azure Functions\nPython 3.11\nHTTP Trigger" {
+    class: pink
+  }
+
+  insights: "Application Insights\nMonitoring · Logs" {
+    class: pink
+    style.stroke-dash: 3
+  }
+
+  func -- insights
+}
+
+# ──────────────────────────────────────────────
+# Data Layer
+# ──────────────────────────────────────────────
+data: "Data Layer" {
+  class: container-purple
+
+  cosmos: "Azure Cosmos DB\nNoSQL · Serverless\nVisitor Counter" {
+    class: purple
+    shape: cylinder
+  }
+}
+
+# ──────────────────────────────────────────────
+# Infrastructure as Code
+# ──────────────────────────────────────────────
+iac: "Infrastructure as Code" {
+  class: container-cyan
+
+  terraform: "Terraform\nResource Provisioning" {
+    class: cyan
+  }
+
+  state: "Azure Storage\nRemote State Backend" {
+    class: cyan
+    shape: cylinder
+  }
+
+  terraform -- state
+}
+
+# ──────────────────────────────────────────────
+# CI/CD
+# ──────────────────────────────────────────────
+cicd: "CI/CD — GitHub Actions" {
+  class: container-yellow
+
+  fe_pipe: "Frontend Pipeline\nJest → Upload → CDN Purge" {
+    class: yellow
+  }
+
+  be_pipe: "Backend Pipeline\nTerraform → pytest → Deploy" {
+    class: yellow
+  }
+}
+
+# ──────────────────────────────────────────────
+# Connections
+# ──────────────────────────────────────────────
+
+client.browser -> dns.porkbun: HTTPS {
+  style.stroke: "#bd93f9"
+  style.font-color: "#f8f8f2"
+}
+
+dns.porkbun -> edge.frontdoor: route {
+  style.stroke: "#ffb86c"
+  style.font-color: "#f8f8f2"
+}
+
+edge.frontdoor -> frontend.storage: static assets {
+  style.stroke: "#50fa7b"
+  style.font-color: "#f8f8f2"
+}
+
+edge.frontdoor -> backend.func: API calls {
+  style.stroke: "#ff79c6"
+  style.font-color: "#f8f8f2"
+}
+
+backend.func -> data.cosmos: read / write {
+  style.stroke: "#bd93f9"
+  style.font-color: "#f8f8f2"
+}
+
+cicd.fe_pipe -> frontend.storage: deploy {
+  style.stroke: "#50fa7b"
+  style.stroke-dash: 5
+  style.font-color: "#f8f8f2"
+}
+
+cicd.be_pipe -> iac.terraform: provision {
+  style.stroke: "#8be9fd"
+  style.stroke-dash: 5
+  style.font-color: "#f8f8f2"
+}
+
+cicd.be_pipe -> backend.func: deploy {
+  style.stroke: "#ff79c6"
+  style.stroke-dash: 5
+  style.font-color: "#f8f8f2"
+}

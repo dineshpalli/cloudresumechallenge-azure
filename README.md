@@ -4,6 +4,87 @@
 
 *Architecture of the Cloud Resume Challenge on Azure. The static resume site is hosted on Azure Storage and exposed to the web via a content delivery network service (Azure Front Door or CDN) for global, secure access. An Azure Function app provides a Python API for the visitor counter, with data persisted in an Azure Cosmos DB database. All components (storage, function, database, networking) are defined as code and deployed through CI/CD pipelines.*
 
+### Architecture Diagram
+
+```mermaid
+%%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#bd93f9', 'primaryTextColor': '#f8f8f2', 'primaryBorderColor': '#6272a4', 'lineColor': '#ff79c6', 'secondaryColor': '#44475a', 'tertiaryColor': '#282a36', 'background': '#282a36', 'mainBkg': '#282a36', 'nodeBorder': '#6272a4', 'clusterBkg': '#44475a', 'clusterBorder': '#6272a4', 'titleColor': '#f8f8f2', 'edgeLabelBackground': '#282a36'}}}%%
+
+flowchart TB
+    subgraph User [" 🌐 CLIENT"]
+        BROWSER["🖥️ Browser<br/><i>dineshpalli.com</i>"]
+    end
+
+    subgraph DNS [" 📡 DNS"]
+        PORKBUN["Porkbun DNS<br/><i>A + CNAME Records</i>"]
+    end
+
+    subgraph CDN [" 🛡️ EDGE NETWORK"]
+        FD["Azure Front Door<br/><i>Global CDN · Auto TLS · SSL</i>"]
+    end
+
+    subgraph Frontend [" 🎨 FRONTEND — Static Site"]
+        direction LR
+        STORAGE["Azure Storage<br/><i>$web container</i>"]
+        HTML["HTML5 · CSS3 · JS<br/><i>Bilingual · Dark Mode · Responsive</i>"]
+        STORAGE --- HTML
+    end
+
+    subgraph Backend [" ⚡ BACKEND — Serverless API"]
+        direction LR
+        FUNC["Azure Functions<br/><i>Python 3.11</i>"]
+        AI["Application Insights<br/><i>Monitoring · Logs</i>"]
+        FUNC -.- AI
+    end
+
+    subgraph Database [" 🗄️ DATA LAYER"]
+        COSMOS[("Azure Cosmos DB<br/><i>NoSQL · Serverless</i><br/>visitor count")]
+    end
+
+    subgraph IaC [" 🏗️ INFRASTRUCTURE AS CODE"]
+        direction LR
+        TF["Terraform<br/><i>Resource provisioning</i>"]
+        STATE["Azure Storage<br/><i>Remote state backend</i>"]
+        TF --- STATE
+    end
+
+    subgraph CICD [" 🚀 CI/CD — GitHub Actions"]
+        direction LR
+        FE_PIPE["Frontend Pipeline<br/><i>Jest → Upload → CDN Purge</i>"]
+        BE_PIPE["Backend Pipeline<br/><i>Terraform → pytest → Deploy</i>"]
+    end
+
+    BROWSER -->|"HTTPS"| PORKBUN
+    PORKBUN -->|"route"| FD
+    FD -->|"static assets"| STORAGE
+    FD -->|"API calls"| FUNC
+    FUNC -->|"read / write"| COSMOS
+    FE_PIPE -->|"deploy"| STORAGE
+    BE_PIPE -->|"provision"| TF
+    BE_PIPE -->|"deploy"| FUNC
+
+    style User fill:#44475a,stroke:#bd93f9,stroke-width:2px,color:#f8f8f2
+    style DNS fill:#44475a,stroke:#ffb86c,stroke-width:2px,color:#f8f8f2
+    style CDN fill:#44475a,stroke:#ff5555,stroke-width:2px,color:#f8f8f2
+    style Frontend fill:#44475a,stroke:#50fa7b,stroke-width:2px,color:#f8f8f2
+    style Backend fill:#44475a,stroke:#ff79c6,stroke-width:2px,color:#f8f8f2
+    style Database fill:#44475a,stroke:#bd93f9,stroke-width:2px,color:#f8f8f2
+    style IaC fill:#44475a,stroke:#8be9fd,stroke-width:2px,color:#f8f8f2
+    style CICD fill:#44475a,stroke:#f1fa8c,stroke-width:2px,color:#f8f8f2
+
+    style BROWSER fill:#282a36,stroke:#bd93f9,color:#f8f8f2
+    style PORKBUN fill:#282a36,stroke:#ffb86c,color:#f8f8f2
+    style FD fill:#282a36,stroke:#ff5555,color:#f8f8f2
+    style STORAGE fill:#282a36,stroke:#50fa7b,color:#f8f8f2
+    style HTML fill:#282a36,stroke:#50fa7b,color:#f8f8f2
+    style FUNC fill:#282a36,stroke:#ff79c6,color:#f8f8f2
+    style AI fill:#282a36,stroke:#ff79c6,color:#f8f8f2
+    style COSMOS fill:#282a36,stroke:#bd93f9,color:#f8f8f2
+    style TF fill:#282a36,stroke:#8be9fd,color:#f8f8f2
+    style STATE fill:#282a36,stroke:#8be9fd,color:#f8f8f2
+    style FE_PIPE fill:#282a36,stroke:#f1fa8c,color:#f8f8f2
+    style BE_PIPE fill:#282a36,stroke:#f1fa8c,color:#f8f8f2
+```
+
 ## Introduction
 
 Standing at the foot of the **Cloud Resume Challenge**, I felt a mix of excitement and dread. I was comfortable discussing cloud concepts in theory, yet I had no real project to show for it. This gap between knowledge and experience was gnawing at me. It echoed the ancient Greek proverb *pathemata mathemata* – meaning *“learning through suffering/experience.”* In other words, the best way to learn is by doing, even if it means struggling. Embracing that wisdom, I decided to conquer my doubts and take action. What followed was a challenging yet exhilarating journey through a 16-step cloud project that would test my technical skills, resilience, and problem-solving like never before.
