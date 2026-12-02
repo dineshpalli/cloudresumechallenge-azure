@@ -1,0 +1,22 @@
+{
+  "mode": "Built-in image_gen",
+  "purpose": "Role-inspired illustrations, not documentary workplace or personal latte-art photographs.",
+  "assets": [
+    {
+      "file": "data-publishing.png",
+      "prompt": "Use case: stylized-concept. Asset type: square editorial illustration for Dinesh Palli's career timeline portfolio. Primary request: a sculptural stack of folded newspaper-like blank paper sheets and translucent data ribbons, small precise ink blocks arranged into an ordered flow, one orange sheet rising from the composition, suggesting publishing, data engineering and reporting. Original sophisticated tactile 3D editorial still life, crisp sculptural objects, textured matte surfaces, directional soft light, deep ink-black background #141715, warm bone-white materials, controlled vermilion orange #FF5B35 accents. Centred strong silhouette, generous margin so it crops to landscape. No people, no logos, no text, no lettering, no UI, no watermark, no invented employer branding. Clearly an artistic illustration rather than documentary workplace photography. High visual polish, coherent modern creative-portfolio art direction."
+    },
+    {
+      "file": "seeds-growth.png",
+      "prompt": "Use case: stylized-concept. Asset type: square editorial illustration for Dinesh Palli's career timeline portfolio. Primary request: a carefully arranged seedling with two real-looking leaves emerging from a neat seed tray, several seed shapes, a small translucent specimen tile, and one orange geometric measuring plane, suggesting agriculture, research and business growth. Original sophisticated tactile 3D editorial still life, crisp sculptural objects, textured matte surfaces, directional soft light, deep ink-black background #141715, warm bone-white materials, controlled vermilion orange #FF5B35 accents. Centred strong silhouette, generous margin so it crops to landscape. No people, no logos, no text, no lettering, no UI, no watermark, no invented employer branding. Clearly an artistic illustration rather than documentary workplace photography. High visual polish, coherent modern creative-portfolio art direction."
+    },
+    {
+      "file": "biomedical-research.png",
+      "prompt": "Use case: stylized-concept. Asset type: square editorial illustration for Dinesh Palli's career timeline portfolio. Primary request: an elegant sculptural microscope-inspired lens ring over a translucent plate of organic cellular forms with small nuclei and fine segmentation contours, suggesting biomedical imaging and computational biology. Original sophisticated tactile 3D editorial still life, crisp sculptural objects, textured matte surfaces, directional soft light, deep ink-black background #141715, warm bone-white materials, controlled vermilion orange #FF5B35 accents. Centred strong silhouette, generous margin so it crops to landscape. No people, no logos, no text, no lettering, no UI, no watermark, no invented employer branding. Clearly an artistic illustration rather than documentary workplace photography. High visual polish, coherent modern creative-portfolio art direction."
+    },
+    {
+      "file": "coffee-craft.png",
+      "prompt": "Use case: stylized-concept. Asset type: square editorial illustration for Dinesh Palli's career timeline portfolio. Primary request: a single beautifully crafted cream ceramic cappuccino cup with a delicate rosetta made of milk foam, a small brushed steel milk pitcher and a few coffee beans on an orange square plane, suggesting coffee craft and latte art. Original sophisticated tactile 3D editorial still life, crisp sculptural objects, textured matte surfaces, directional soft light, deep ink-black background #141715, warm bone-white materials, controlled vermilion orange #FF5B35 accents. Centred strong silhouette, generous margin so it crops to landscape. No people, no logos, no text, no lettering, no UI, no watermark, no invented employer branding. Clearly an artistic illustration rather than documentary workplace photography. High visual polish, coherent modern creative-portfolio art direction."
+    }
+  ]
+}

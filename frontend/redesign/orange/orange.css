@@ -1,0 +1,149 @@
+/* Orange palette override — loads after ../styles.css */
+
+/* ── Base ── */
+body{color:#141715;background:#F4F5EF}
+a{color:#A83818;text-decoration-color:currentColor}
+a:hover{color:#7C260E}
+
+/* ── Skip link ── */
+.skip-link{background:#141715;color:#F4F5EF}
+
+/* ── Header ── */
+.site-header{background:#FF5B35;border-bottom-color:#141715}
+.wordmark{color:#141715}.wordmark:hover{color:#141715}
+.header-context{color:#141715}
+.site-header nav a{color:#141715}
+.site-header nav a:hover{color:#141715}
+.site-header nav a:focus-visible{outline-color:#141715}
+
+/* ── Labels ── */
+.label{color:#141715}
+
+/* ── Hero ── */
+.hero{background:#FF5B35;color:#141715}
+.hero-eyebrow{color:#141715}
+.hero-headline .line-noise{color:#141715}
+.hero-headline .line-signal{color:#141715}
+.hero-desc{color:#141715}
+.hero-links .hero-link{color:#141715;border-bottom-color:#141715}
+.hero-link:hover{color:#141715;border-color:#141715}
+.hero-link:focus-visible{outline-color:#141715}
+
+/* Hero context */
+.hero-context{border-top-color:rgba(20,23,21,0.2);color:#141715}
+.hero-context-sep{background:rgba(20,23,21,0.3)}
+
+/* Art controls */
+.art-buttons{border-color:#141715}
+.art-buttons button{color:#141715;background:transparent;border-right-color:#141715}
+.art-buttons button[aria-pressed="true"]{background:#141715;color:#F4F5EF}
+.art-buttons button:focus-visible{outline-color:#141715}
+
+/* ── Work section (dark) ── */
+.work-section{background:#141715;color:#F4F5EF}
+.work-section .label{color:#B8BDB5}
+.work-heading h2{color:#F4F5EF}
+.work-header{border-bottom-color:#3B4138}
+.work-intro p{color:#D0D3CA}
+.flow-label{color:#F4F5EF}
+.flow-sub{color:#B8BDB5}
+.flow-rule{background:#3B4138}
+.flow-caption{color:#B8BDB5}
+.work-metrics{border-top-color:#3B4138;border-bottom-color:#3B4138}
+.metric-num{color:#F4F5EF}
+.metric-label{color:#B8BDB5}
+.metric:not(:last-child){border-right-color:#3B4138}
+.work-contributions>p{color:#D0D3CA}
+.work-section .eng-details summary{color:#FF5B35}
+.work-section .eng-details summary:focus-visible{outline-color:#FF5B35}
+.work-section .eng-details p{color:#D0D3CA}
+.work-section .role-bullets li{color:#D0D3CA}
+.work-section a{color:#FF5B35}
+.work-section a:hover{color:#FF8A6A}
+
+/* ── Journey section (dark) ── */
+.journey-section{background:#141715;color:#F4F5EF}
+.journey-section .label{color:#B8BDB5}
+.journey-section>h2{color:#F4F5EF}
+.timeline{border-left-color:#FF5B35}
+.timeline-entry::before{background:#FF5B35;border-color:#141715}
+.career-entry{border-bottom-color:#3B4138}
+.career-entry summary:focus-visible{outline-color:#FF5B35}
+.tl-date{color:#B8BDB5}
+.tl-org{color:#F4F5EF}
+.tl-role{color:#D0D3CA}
+.tl-location{color:#B8BDB5}
+.tl-flag{color:#FF5B35}
+.tl-body p{color:#D0D3CA}
+.tl-body a{color:#FF5B35}
+.tl-body a:hover{color:#FF8A6A}
+.journey-section .role-bullets li{color:#D0D3CA}
+.career-entry>summary .tl-org::after{color:#B8BDB5}
+
+/* ── About section (cream) ── */
+.about-section{background:#F4F5EF;border-top-color:#D9DDD2}
+.about-statement h2{color:#141715}
+.about-prose p{color:#3F443E}
+.about-layout{border-bottom-color:#D9DDD2}
+
+/* Education */
+.education-section h3{color:#141715;border-bottom-color:#D9DDD2}
+.education-entry{border-bottom-color:#D9DDD2}
+.education-entry summary:focus-visible{outline-color:#141715}
+.edu-degree{color:#141715}
+.edu-degree::after{color:#555D52}
+.edu-inst{color:#555D52}
+.education-bullets li{color:#3F443E}
+
+/* Stack & Languages */
+.about-details{border-bottom-color:#D9DDD2}
+.about-col h3{color:#141715;border-bottom-color:#D9DDD2}
+.compact-item dt{color:#141715}
+.compact-item dd{color:#555D52}
+.compact-note{color:#555D52}
+.lang-line{color:#555D52}
+
+/* Personal */
+.about-personal h3{color:#141715}
+.about-personal p{color:#3F443E}
+.project-note{color:#555D52}
+.about-section a{color:#A83818;text-decoration-color:currentColor}
+.about-section a:hover{color:#7C260E}
+
+/* ── Contact section (orange) ── */
+.contact-section{background:#FF5B35;color:#141715}
+.contact-section h2{color:#141715}
+.contact-link{color:#141715;border-bottom-color:rgba(20,23,21,0.4)}
+.contact-link:hover{color:#141715;border-color:#141715}
+.contact-link:focus-visible{outline-color:#141715}
+
+/* ── Footer (ink) ── */
+.site-footer{background:#141715;color:#F4F5EF}
+.footer-mark{color:#B8BDB5}
+.footer-notice{color:#B8BDB5}
+.back-to-top{color:#B8BDB5}
+.back-to-top:hover{color:#F4F5EF}
+.back-to-top:focus-visible{outline-color:#F4F5EF}
+
+/* ── Work illustration thumbnails ── */
+.career-entry summary{grid-template-columns:minmax(120px,160px) minmax(0,1fr) minmax(0,1.2fr) minmax(0,0.8fr) 88px;grid-template-areas:'date org role location thumb' '. flag flag . thumb'}
+.tl-date{grid-area:date;min-width:0}
+.tl-org{grid-area:org;min-width:0}
+.tl-role{grid-area:role;min-width:0}
+.tl-location{grid-area:location;min-width:0}
+.tl-flag{grid-area:flag;min-width:0}
+.work-thumb{grid-area:thumb;width:88px;height:88px;object-fit:contain;aspect-ratio:1;border-radius:3px;background:#F4F5EF;border:1px solid rgba(20,23,21,0.08);align-self:start;justify-self:end}
+
+@media(max-width:600px){
+.career-entry summary{grid-template-columns:minmax(0,1fr) 64px;gap:0.15rem 0.5rem;grid-template-areas:'date thumb' 'org thumb' 'role thumb' 'location thumb' 'flag thumb'}
+.work-thumb{width:64px;height:64px}
+}
+
+@media(min-width:601px) and (max-width:1000px){
+.career-entry summary{grid-template-columns:minmax(100px,130px) minmax(0,1fr) 80px;gap:0.3rem 0.8rem;grid-template-areas:'date org thumb' 'role role thumb' 'location location thumb' 'flag flag thumb'}
+.work-thumb{width:80px;height:80px}
+}
+
+/* ── Focus on dark backgrounds ── */
+.contact-section a:focus-visible{outline-color:#141715}
+.site-footer a:focus-visible{outline-color:#F4F5EF}
