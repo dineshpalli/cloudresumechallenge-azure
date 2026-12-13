@@ -10,6 +10,7 @@
     <title>Dinesh Palli — Data Engineer & Open-source Contributor</title>
     <meta name="theme-color" content="#102924" />
     <link rel="stylesheet" href="editorial.css" />
+    <link rel="stylesheet" href="hobbies.css" />
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to main content</a>
@@ -994,11 +995,75 @@
           </div>
         </div>
 
-        <div class="about-personal">
+        <div class="about-personal" id="interests">
           <h3>Away from the keyboard</h3>
-          <p>
-            I enjoy reading, Stoicism, badminton, working out and creative writing. By the way, I can also
-            make latte art.
+          <p class="interests">
+            I enjoy
+            <button type="button" class="hobby">
+              <span class="hobby-word">reading</span>
+              <svg viewBox="0 0 56 40" aria-hidden="true">
+                <path d="M5 11v21q12-3 23 2 11-5 23-2V11" />
+                <path fill="var(--paper)" d="M28 31Q19 26 8 29V8q11-3 20 2 9-5 20-2v21Q37 26 28 31Z" />
+                <path d="M28 10v21M13 14q5-1 10 1m-10 5q5-1 10 1m10-6q5-2 10-1m-10 7q5-2 10-1" />
+                <path class="turn-page accent" fill="currentColor" d="M28 10q8-7 17-6v21q-10 0-17 6Z" />
+              </svg>
+            </button>,
+            <button type="button" class="hobby">
+              <span class="hobby-word">Stoicism</span>
+              <svg viewBox="0 0 56 40" aria-hidden="true">
+                <circle class="stoic-sun accent" cx="39" cy="12" r="8" fill="currentColor" />
+                <path fill="var(--paper)" d="M12 8h30v5H12zM18 16h18v15H18zM15 31h24v4H15z" />
+                <path d="M10 36h34M23 17v11m8-11v11M14 13a3 3 0 1 0 6 0m14 0a3 3 0 1 0 6 0" />
+              </svg>
+            </button>,
+            <button type="button" class="hobby">
+              <span class="hobby-word">badminton</span>
+              <svg viewBox="0 0 56 40" aria-hidden="true">
+                <g class="shuttle">
+                  <path fill="var(--paper)" d="M24 24 16 6l6 2 6-4 6 4 6-2-8 18Z" />
+                  <path d="m22 8 5 16m7-16-5 16m-8-7h14" />
+                  <path class="accent" fill="currentColor" d="M24 24h8v3a4 4 0 0 1-8 0Z" />
+                </g>
+                <path class="shuttle-shadow" d="M20 37h16" />
+              </svg>
+            </button>,
+            <button type="button" class="hobby">
+              <span class="hobby-word">working out</span>
+              <svg viewBox="0 0 56 40" aria-hidden="true">
+                <path d="M7 36h42" />
+                <g class="lift">
+                  <path stroke-width="3" d="M3 24h50" />
+                  <g class="accent" fill="currentColor">
+                    <rect x="11" y="13" width="6" height="22" rx="1.5" />
+                    <rect x="39" y="13" width="6" height="22" rx="1.5" />
+                  </g>
+                  <path fill="currentColor" d="M6 17h4v14H6zM46 17h4v14h-4z" />
+                </g>
+              </svg>
+            </button>
+            and
+            <a class="hobby" href="https://www.quora.com/profile/Dinesh-Palli" target="_blank"
+              rel="noopener noreferrer" aria-label="Creative writing on Quora (opens in a new tab)">
+              <span class="hobby-word">creative writing</span>
+              <svg viewBox="0 0 56 40" aria-hidden="true">
+                <path class="ink-line" pathLength="1" d="M3 30q4-6 7 0t7 0 7 0 7 0" />
+                <g class="pencil">
+                  <path class="accent" fill="currentColor" d="M7 21 20 4l5 4-13 17Z" />
+                  <path fill="var(--paper)" d="m7 21 5 4-9 5Z" />
+                  <path d="m17 8 5 4M3 30l3-4" />
+                </g>
+              </svg>
+            </a>. By the way, I can also make
+            <button type="button" class="hobby">
+              <span class="hobby-word">latte art</span>
+              <svg viewBox="0 0 56 40" aria-hidden="true">
+                <path d="M42 14h4a6 6 0 0 1 0 12h-4" stroke-width="3" />
+                <circle cx="26" cy="20" r="17" fill="var(--paper)" />
+                <circle class="accent" cx="26" cy="20" r="13" fill="currentColor" />
+                <path class="foam" fill="var(--paper)" stroke="none"
+                  d="M26 29C9 17 21 9 26 16c5-7 17 1 0 13Z" />
+              </svg>
+            </button>.
           </p>
           <p class="project-note">
             Side project:
@@ -1037,5 +1102,6 @@
     </main>
 
     <script src="creative.js"></script>
+    <script src="hobbies.js"></script>
   </body>
 </html>
