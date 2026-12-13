@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Dinesh Palli — personal portfolio. Data engineering, machine-learning research and open-source contributions from Hamburg, Germany."
+    />
+    <title>Dinesh Palli — Data Engineer & Open-source Contributor</title>
+    <meta name="theme-color" content="#102924" />
+    <link rel="stylesheet" href="editorial.css" />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to main content</a>
+    <div id="top"></div>
+    <header class="site-header">
+      <div class="header-inner">
+        <nav aria-label="Primary">
+          <a href="#work-index">My work</a>
+          <a href="#journey">Experience</a>
+          <a href="#about">My story</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <section class="hero">
+        <div class="identity">
+          <div class="byline">
+            <img src="../../images/DP_2023_crop.jpg" alt="" width="60" height="60" />
+            <div class="byline-text">
+              <strong>Data Engineer</strong>
+              <span>Hamburg, Germany</span>
+            </div>
+          </div>
+          <h1>Dinesh <em>Palli</em></h1>
+          <p class="lede">
+            I started out studying plants, then taught machines to recognise cells. Today I build data
+            pipelines for six German newspaper brands.
+          </p>
+          <div class="actions">
+            <a href="#work-index" class="primary">Explore my work <span aria-hidden="true">↓</span></a>
+            <a href="#about" class="secondary">My story <span aria-hidden="true">↘</span></a>
+          </div>
+        </div>
+        <figure id="data-study" class="hero-figure">
+          <div class="sculpture-stage">
+            <canvas aria-hidden="true" id="data-canvas"></canvas>
+            <svg
+              class="fallback-art"
+              aria-hidden="true"
+              viewBox="0 80 400 336"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              stroke="#b87333"
+              stroke-width="0.75"
+            >
+              <ellipse cx="200" cy="248" rx="140" ry="60" transform="rotate(-35 200 248)" />
+              <ellipse cx="200" cy="248" rx="130" ry="55" transform="rotate(-25 200 248)" />
+              <ellipse cx="200" cy="248" rx="120" ry="50" transform="rotate(-15 200 248)" />
+              <ellipse cx="200" cy="248" rx="110" ry="45" transform="rotate(-5 200 248)" />
+              <ellipse cx="200" cy="248" rx="100" ry="40" transform="rotate(5 200 248)" />
+              <ellipse cx="200" cy="248" rx="90" ry="35" transform="rotate(15 200 248)" />
+              <ellipse cx="200" cy="248" rx="80" ry="30" transform="rotate(25 200 248)" />
+              <ellipse cx="200" cy="248" rx="70" ry="25" transform="rotate(35 200 248)" />
+              <ellipse cx="200" cy="248" rx="60" ry="20" transform="rotate(45 200 248)" />
+              <ellipse cx="200" cy="248" rx="50" ry="15" transform="rotate(55 200 248)" />
+              <ellipse cx="200" cy="248" rx="40" ry="10" transform="rotate(65 200 248)" />
+              <ellipse cx="200" cy="248" rx="135" ry="58" transform="rotate(-30 200 248)" />
+              <ellipse cx="200" cy="248" rx="105" ry="42" transform="rotate(0 200 248)" />
+              <ellipse cx="200" cy="248" rx="75" ry="28" transform="rotate(30 200 248)" />
+              <ellipse cx="200" cy="248" rx="45" ry="12" transform="rotate(60 200 248)" />
+            </svg>
+          </div>
+          <div class="art-controls" role="group" aria-label="Particle pattern">
+            <button type="button" data-shape="noise" aria-pressed="true">
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                fill="currentColor"
+                stroke="none"
+              >
+                <circle cx="3" cy="5" r="1.2" />
+                <circle cx="10" cy="2" r="1.2" />
+                <circle cx="15" cy="7" r="1.2" />
+                <circle cx="6" cy="11" r="1.2" />
+                <circle cx="13" cy="13" r="1.2" />
+                <circle cx="2" cy="15" r="1.2" />
+                <circle cx="9" cy="16" r="1.2" />
+                <circle cx="16" cy="3" r="1.2" />
+                <circle cx="5" cy="8" r="1.2" />
+              </svg>
+              Noise
+            </button>
+            <button type="button" data-shape="structure" aria-pressed="false">
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                fill="currentColor"
+                stroke="none"
+              >
+                <circle cx="3" cy="3" r="1.1" />
+                <circle cx="9" cy="3" r="1.1" />
+                <circle cx="15" cy="3" r="1.1" />
+                <circle cx="3" cy="9" r="1.1" />
+                <circle cx="9" cy="9" r="1.1" />
+                <circle cx="15" cy="9" r="1.1" />
+                <circle cx="3" cy="15" r="1.1" />
+                <circle cx="9" cy="15" r="1.1" />
+                <circle cx="15" cy="15" r="1.1" />
+              </svg>
+              Structure
+            </button>
+            <button type="button" data-shape="signal" aria-pressed="false">
+              <svg
+                aria-hidden="true"
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+              >
+                <path d="M1 9 Q3 4, 5 9 Q7 14, 9 9 Q11 4, 13 9 Q15 14, 17 9" />
+              </svg>
+              Signal
+            </button>
+          </div>
+        </figure>
+      </section>
+
+      <section id="work-index" class="chapter">
+        <h2>My work</h2>
+        <div class="projects">
+          <a class="project" href="#engineering">
+            <img src="01-npg.jpg" alt="" width="960" height="960" />
+            <span class="category">Data engineering</span>
+            <h3>Newsroom analytics</h3>
+            <p>
+              I built a layer of dbt macros so six newspapers could share reporting logic. Adding a new brand
+              meant configuring its models instead of rewriting them.
+            </p>
+            <span class="project-link">Explore the platform ↓</span>
+          </a>
+          <a
+            class="project"
+            href="https://github.com/scverse/squidpy"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img src="13-scverse.jpg" alt="" width="960" height="960" />
+            <span class="category">Open source</span>
+            <h3>Squidpy</h3>
+            <p>
+              I wrote three Python readers so biologists can bring spatial data from different imaging systems
+              into one analysis workflow.
+            </p>
+            <span class="project-link">View on GitHub ↗</span>
+          </a>
+          <a
+            class="project"
+            href="https://arxiv.org/abs/2508.11411"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <img src="09-charite.jpg" alt="" width="960" height="960" />
+            <span class="category">Research · IEEE 2025</span>
+            <h3>SelfAdapt</h3>
+            <p>
+              I co-authored a paper on helping models recognise cells in unfamiliar microscope images without
+              asking researchers to label new examples.
+            </p>
+            <span class="project-link">Read the paper ↗</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="chapter" id="engineering">
+        <span class="category">Neue Pressegesellschaft</span>
+        <h2>Inside the data platform</h2>
+        <p>
+          Turning raw sources into KPIs people trust. ELT pipelines, event tracking and stakeholder data
+          models and KPIs/dashboards.
+        </p>
+        <div role="group" class="platform-flow" aria-label="Simplified platform flow">
+          <div class="flow-stages">
+            <div class="flow-step">
+              <span class="flow-label">Airbyte</span>
+              <span class="flow-sub">21 sources</span>
+            </div>
+            <span class="flow-rule" aria-hidden="true"></span>
+            <div class="flow-step">
+              <span class="flow-label">Airflow</span>
+              <span class="flow-sub">orchestration</span>
+            </div>
+            <span class="flow-rule" aria-hidden="true"></span>
+            <div class="flow-step">
+              <span class="flow-label">BigQuery</span>
+              <span class="flow-sub">warehouse</span>
+            </div>
+            <span class="flow-rule" aria-hidden="true"></span>
+            <div class="flow-step">
+              <span class="flow-label">dbt</span>
+              <span class="flow-sub">49+ models</span>
+            </div>
+            <span class="flow-rule" aria-hidden="true"></span>
+            <div class="flow-step">
+              <span class="flow-label">BI</span>
+              <span class="flow-sub">dashboards</span>
+            </div>
+          </div>
+          <p class="flow-caption">Simplified platform flow</p>
+        </div>
+
+        <div class="work-metrics">
+          <div class="metric">
+            <span class="metric-num">3</span>
+            <span class="metric-label">new brands onboarded</span>
+          </div>
+          <div class="metric">
+            <span class="metric-num">211+</span>
+            <span class="metric-label">dbt tests</span>
+          </div>
+          <div class="metric">
+            <span class="metric-num">&gt;80%</span>
+            <span class="metric-label">article tracking coverage</span>
+          </div>
+        </div>
+
+        <div class="work-contributions">
+          <details class="eng-details">
+            <summary>Engineering details</summary>
+            <p>
+              I helped transform a GCP data platform from single- to multi-tenant, designing a seed-driven dbt
+              macro layer across 49+ models and onboarding three new brands end-to-end.
+            </p>
+            <ul class="role-bullets">
+              <li>
+                Owned end-to-end analytics pipeline: built 21 Airbyte data sources into BigQuery, including a
+                custom connector for the Apple App Store Connect API from scratch (JWT auth, async report
+                APIs). Used dbt for modelling/transformation, and Lightdash/Looker Studio for BI/reporting.
+              </li>
+              <li>
+                Leading contributor to Snowplow clickstream layer: modelled 17 of 40 event fact tables with
+                incremental partitioning and cost-bounded backfill windows, turning raw behavioural data into
+                analytics-ready models.
+              </li>
+              <li>
+                211+ test dbt suite lifted article tracking coverage from ~1&nbsp;% to over 80&nbsp;%;
+                OpenTofu Cloud Monitoring module with 14 alert policies including 50/80/100&nbsp;% scan-quota
+                ladder routed to MS Teams; shipped 95 tickets and 73 merged PRs in 10 months as the team's
+                second-highest contributor.
+              </li>
+              <li>
+                Operated and hardened autonomous coding-agent platform: fixed evaluation harness false-success
+                detection on truncated LLM runs, tuned concurrency, and acted as human reviewer completing
+                agent-generated changes for production.
+              </li>
+              <li>
+                Translated Product/Marketing stakeholder requirements into actionable data models, KPIs and
+                dashboards influencing data-informed strategy and operations.
+              </li>
+            </ul>
+          </details>
+        </div>
+      </section>
+
+      <section id="journey" class="chapter">
+        <h2>Experience</h2>
+        <ol class="timeline">
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">Oct 2025 – Present</span>
+                <span class="tl-org"
+                  ><span class="org-name">Neue Pressegesellschaft</span
+                  ><span class="tl-flag">Current role</span></span
+                >
+                <span class="tl-role">Data Engineer</span>
+                <span class="tl-location">Hamburg / Ulm / Stuttgart · Hybrid</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/01-npg-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Geometric newspaper press and data ribbons"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>
+                    Core engineer of GCP data platform serving six newspaper brands. Drove transformation from
+                    single- to multi-tenant by designing a seed-driven dbt macro layer across 49+ models, then
+                    onboarded three new brands end-to-end.
+                  </li>
+                  <li>
+                    Owned end-to-end analytics pipeline: built 21 Airbyte data sources into BigQuery,
+                    including a custom connector for the Apple App Store Connect API from scratch (JWT auth,
+                    async report APIs). Used dbt for modelling/transformation, and Lightdash/Looker Studio for
+                    BI/reporting.
+                  </li>
+                  <li>
+                    Leading contributor to Snowplow clickstream layer: modelled 17 of 40 event fact tables
+                    with incremental partitioning and cost-bounded backfill windows, turning raw behavioural
+                    data into analytics-ready models.
+                  </li>
+                  <li>
+                    211+ test dbt suite lifted article tracking coverage from ~1&nbsp;% to over 80&nbsp;%;
+                    OpenTofu Cloud Monitoring module with 14 alert policies including 50/80/100&nbsp;%
+                    scan-quota ladder routed to MS Teams; shipped 95 tickets and 73 merged PRs in 10 months as
+                    the team's second-highest contributor.
+                  </li>
+                  <li>
+                    Operated and hardened autonomous coding-agent platform: fixed evaluation harness
+                    false-success detection on truncated LLM runs, tuned concurrency, and acted as human
+                    reviewer completing agent-generated changes for production.
+                  </li>
+                  <li>
+                    Translated Product/Marketing stakeholder requirements into actionable data models, KPIs
+                    and dashboards influencing data-informed strategy and operations.
+                  </li>
+                </ul>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">Aug – Oct 2025</span>
+                <span class="tl-org"><span class="org-name">seedalive GmbH</span></span>
+                <span class="tl-role">Sales Manager</span>
+                <span class="tl-location">Osnabrück, Germany</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/02-seedalive-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Geometric seed pod with leaves and route arc"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>
+                    Led India market entry; analysed 20+ potential partners with BI dashboards, secured 3
+                    foundational clients, and managed client lifecycle deployment through training with
+                    on-site engagement.
+                  </li>
+                  <li>
+                    International business development and strategic partnerships; market/competitor research
+                    and Power BI dashboards.
+                  </li>
+                  <li>
+                    Architected server infrastructure for client operations; delivered training for
+                    students/staff.
+                  </li>
+                  <li>End-to-end business-trip/event logistics and stakeholder coordination.</li>
+                </ul>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">May – Jul 2025</span>
+                <span class="tl-org"><span class="org-name">Copenhagen Coffee Lab</span></span>
+                <span class="tl-role">Barista &amp; Store Operations</span>
+                <span class="tl-location">Hamburg, Germany</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/03-coffee-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Geometric cappuccino cup and milk stream"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>
+                    Expert coffee/latte art preparation, customer service, billing/POS, inventory management.
+                  </li>
+                  <li>
+                    Store opening/closing, cleanliness, food storage, supply logistics across multiple
+                    branches and daily operations.
+                  </li>
+                </ul>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">Feb 2024 – Feb 2025</span>
+                <span class="tl-org"><span class="org-name">Olympus Europa EMEA</span></span>
+                <span class="tl-role">Business Intelligence Working Student</span>
+                <span class="tl-location">Hamburg, Germany</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/04-olympus-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Healthcare ledgers and analytic bar charts"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>
+                    Reduced processing time by 37.48% by digitising operational processes using Microsoft
+                    Power Apps.
+                  </li>
+                  <li>
+                    Engineered end-to-end Python ETL for automated regulatory reporting across database and
+                    ERP systems; automated Power BI KPI dashboards with data modelling and statistical
+                    analysis.
+                  </li>
+                  <li>
+                    Collaborated in healthcare aggregate spend disclosure, EMEA regulations and GDPR
+                    compliance.
+                  </li>
+                </ul>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">Aug – Sep 2023</span>
+                <span class="tl-org"><span class="org-name">Helmholtz Munich</span></span>
+                <span class="tl-role">Working Student</span>
+                <span class="tl-location">Munich, Germany · Hybrid</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/05-helmholtz-munich-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Geometric cell clusters"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>
+                    Continued master's thesis work, optimising cluster-purity metric reproducibility,
+                    reliability and robustness.
+                  </li>
+                </ul>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">Jun 2023 – Mar 2024</span>
+                <span class="tl-org"
+                  ><span class="org-name">Helmholtz Imaging</span
+                  ><span class="tl-flag">Concurrent role</span></span
+                >
+                <span class="tl-role">Open-source Machine Learning Developer</span>
+                <span class="tl-location">Remote / Berlin</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/06-helmholtz-imaging-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Imaging lens and cell contours"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>
+                    Open-source contribution in biomedical AI, continuing the Charité cell-segmentation
+                    project.
+                  </li>
+                </ul>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">Apr – Jul 2023</span>
+                <span class="tl-org"
+                  ><span class="org-name">Hasso Plattner Institute / Universität Potsdam</span></span
+                >
+                <span class="tl-role">Teaching Assistant</span>
+                <span class="tl-location">Remote / Potsdam</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/07-hpi-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Open book and image frames"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>
+                    Tutored 72 students in Machine Learning in Image Analysis with Universität Potsdam;
+                    deep-learning methods for classification, semantic/instance segmentation, object
+                    detection/tracking, supervised/self-supervised CNNs and transformers.
+                  </li>
+                </ul>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">Feb – Jul 2023</span>
+                <span class="tl-org"
+                  ><span class="org-name">Helmholtz AI</span
+                  ><span class="tl-flag">Overlaps with Charité role</span></span
+                >
+                <span class="tl-role">Biomedical AI Researcher — Master's Thesis</span>
+                <span class="tl-location">Munich, Germany</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/08-helmholtz-thesis-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Cell shapes flowing to constellations"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>
+                    Thesis 'Embedding optimisation with deep neural networks for clustering image-based flow
+                    cytometry data', Prof Fabian Theis' lab, Institute of Computational Biology.
+                  </li>
+                  <li>
+                    Improved high-dimensional cytometry clustering by 26% cluster purity using NCA and
+                    self-supervised scDINO embeddings.
+                  </li>
+                  <li>
+                    Analysis pipeline across 3 datasets / 22,000+ labelled images, scaling/normalisation,
+                    PCA/UMAP, clustering and visualisation.
+                  </li>
+                </ul>
+                <p>
+                  <a
+                    href="https://github.com/dineshpalli/masterthesis"
+                    rel="noopener noreferrer"
+                    target="_blank"
+                    >Explore thesis code</a
+                  >
+                </p>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">Dec 2022 – Feb 2024</span>
+                <span class="tl-org"
+                  ><span class="org-name">Charité – Universitätsmedizin Berlin</span
+                  ><span class="tl-flag">Overlaps with Helmholtz thesis</span></span
+                >
+                <span class="tl-role">Machine Learning Working Student</span>
+                <span class="tl-location">Remote / Berlin</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/09-charite-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Geometric inspection lens and cell segmentation"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>
+                    Engineered and published cell segmentation deep-learning model, L2-SP, elastic losses,
+                    custom augmentations/data loaders; tracked experiments with Weights &amp; Biases.
+                  </li>
+                  <li>
+                    Conceptualised/developed single-cell data visualisation tool for datasets &gt;10k rows.
+                  </li>
+                  <li>
+                    Automated code quality checks, Git hooks/coding standards to improve
+                    stability/maintainability of image analysis software.
+                  </li>
+                  <li>
+                    Co-authored SelfAdapt (IEEE 2025); research team achieved up to 29.6% relative AP0.5
+                    improvement over Cellpose on LIVECell.
+                  </li>
+                </ul>
+                <p>
+                  <a href="https://arxiv.org/abs/2508.11411" rel="noopener noreferrer" target="_blank"
+                    >Read SelfAdapt (2025)</a
+                  >
+                </p>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">Jul 2022</span>
+                <span class="tl-org"
+                  ><span class="org-name">Institute of Computational Biology, Helmholtz Munich</span></span
+                >
+                <span class="tl-role">Teaching Assistant</span>
+                <span class="tl-location">Munich, Germany</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/10-icb-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="RNA-like ribbon and notebook"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>
+                    Mentored 28 students in Introduction to single-cell RNA-sequence data analysis with
+                    ScanPy, 18–29 July 2022.
+                  </li>
+                  <li>
+                    Guided QC/preprocessing, normalisation/batch effect correction, clustering/cell type
+                    annotation, differential expression, gene set enrichment, RNA velocity and
+                    reproducibility.
+                  </li>
+                </ul>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">Mar – Jun 2022</span>
+                <span class="tl-org"
+                  ><span class="org-name">Ludwig-Maximilians-Universität München</span
+                  ><span class="tl-flag">Concurrent with scverse/Squidpy role</span></span
+                >
+                <span class="tl-role">Research Intern — Plant Innate Immunity</span>
+                <span class="tl-location">Munich, Germany</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/11-lmu-immunity-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Geometric leaf shield"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>
+                    Established relation between optical density, CFU and qPCR cycle threshold in
+                    <i>Xylella fastidiosa</i>.
+                  </li>
+                  <li>
+                    Quantified bacteria with Python/R using DNA/RNA and CFU–gene expression relationships;
+                    found linear relation between CFU and 16s/CDKA cycle threshold ratio.
+                  </li>
+                </ul>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">Dec 2021 – Apr 2022</span>
+                <span class="tl-org"
+                  ><span class="org-name">Ludwig-Maximilians-Universität München</span></span
+                >
+                <span class="tl-role">Research Intern — Computational Genomics</span>
+                <span class="tl-location">Munich, Germany</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/12-lmu-genomics-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Geometric bee and DNA ribbon"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>Bee genome assembly and phased haplotype reconstruction/visualisation in R.</li>
+                  <li>
+                    Applied bioinformatics tools such as samtools, bcftools, GATK, bwa, hifiasm and bedtools.
+                  </li>
+                </ul>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">Nov 2021 – Jul 2022</span>
+                <span class="tl-org"
+                  ><span class="org-name">Helmholtz AI · scverse / Squidpy</span
+                  ><span class="tl-flag">Concurrent with LMU lab rotations</span></span
+                >
+                <span class="tl-role">Data Science Working Student / Open-source Developer</span>
+                <span class="tl-location">Munich, Germany</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/13-scverse-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Stylised squid and data tiles"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>
+                    Created Python readers read.visium(), read.vizgen(), read.nanostring() in Squidpy 1.2.3
+                    for ETL/processing &gt;250k rows of data, used by &gt;1,000 biologists/biotech companies.
+                  </li>
+                  <li>
+                    Contributed development/documentation/tutorial notebooks to Squidpy, with contributions to
+                    Scanpy.
+                  </li>
+                </ul>
+                <p>
+                  <a href="https://github.com/scverse/squidpy" rel="noopener noreferrer" target="_blank"
+                    >Squidpy on GitHub</a
+                  >
+                </p>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">May – Aug 2021</span>
+                <span class="tl-org"
+                  ><span class="org-name">Ludwig-Maximilians-Universität München</span></span
+                >
+                <span class="tl-role">Informatics &amp; Biotech Researcher</span>
+                <span class="tl-location">Munich, Germany</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/14-lmu-biotech-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Geometric strawberry and fruit fly"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>
+                    Optimised embryo survival/plate assay for woodland strawberry resistance to
+                    <i>Drosophila suzukii</i>.
+                  </li>
+                  <li>
+                    Revamped larva immobilisation heating, egg collection/washing and synchronised experiment
+                    workflow.
+                  </li>
+                  <li>
+                    ImageJ/Fiji imaging and statistical analysis of larval growth; proposed future pathways.
+                  </li>
+                </ul>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">Feb – Aug 2020</span>
+                <span class="tl-org"><span class="org-name">Chegg</span></span>
+                <span class="tl-role">Answering Expert (Freelance)</span>
+                <span class="tl-location">Remote / India</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/15-chegg-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Lamp-lit field guide and botanical specimen"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>
+                    Subject-matter support in molecular/cellular/computational biology, genomics, genetics,
+                    plant sciences, agriculture, soil science, entomology and horticulture.
+                  </li>
+                </ul>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">Mar 2019 – Feb 2020</span>
+                <span class="tl-org"><span class="org-name">Impakter Media</span></span>
+                <span class="tl-role">Marketing Analyst Intern</span>
+                <span class="tl-location">Rome, Italy</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/16-impakter-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Newspaper folding into a paper plane"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>Researched startups, investors, partners; secured 4 partnerships.</li>
+                  <li>Analysed/improved GTM strategy, contributing to 7.4% increase in market reach.</li>
+                  <li>
+                    Maintained company databases and CRM, acquired/analysed marketing data, reported findings
+                    to Founder.
+                  </li>
+                </ul>
+              </div>
+            </details>
+          </li>
+
+          <li class="timeline-entry">
+            <details class="career-entry">
+              <summary>
+                <span class="tl-date">Jun 2017 – May 2018</span>
+                <span class="tl-org"><span class="org-name">Krishi Vigyan Kendra</span></span>
+                <span class="tl-role">Finance &amp; Technical Analyst</span>
+                <span class="tl-location">Akola, India</span>
+                <img
+                  class="work-thumb"
+                  src="../orange/assets/work-illustrations/17-kvk-thumb.png"
+                  width="320"
+                  height="320"
+                  loading="lazy"
+                  decoding="async"
+                  alt="Agricultural rows, wheat and abacus counters"
+                />
+              </summary>
+              <div class="tl-body">
+                <ul class="role-bullets">
+                  <li>
+                    Managed agribusiness finances/resource utilisation, risk/performance evaluation, achieving
+                    8.2% yield increase over previous year.
+                  </li>
+                  <li>
+                    Designed field experiments aligned with local practices, improved operational efficiency
+                    15% through reduced time/cost.
+                  </li>
+                  <li>
+                    Developed financial models using economic indicators/financial statements, improving
+                    forecast accuracy 20%.
+                  </li>
+                </ul>
+              </div>
+            </details>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ▸ ABOUT -->
+      <section class="chapter" id="about">
+        <div class="about-layout">
+          <h2>My story</h2>
+          <div class="about-prose">
+            <p>
+              I worked with agricultural data in Akola, India. I was trying to understand how growers could
+              make better use of their resources. I went on to study agribusiness in Rome and plant sciences
+              in Munich.
+            </p>
+            <p>
+              For my master’s thesis, I studied how to group more than 22,000 images of individual cells.
+              Alongside that research, I built tools to help other scientists work with single-cell data.
+            </p>
+            <p>
+              In Hamburg, I moved into business intelligence at Olympus. Today I work with product and
+              marketing teams at Neue Pressegesellschaft to understand how people read the news.
+            </p>
+          </div>
+        </div>
+        <div class="education-section" id="education">
+          <h3>Education</h3>
+          <details class="education-entry">
+            <summary>
+              <span class="edu-degree">M.Sc. Plant Sciences</span>
+              <span class="edu-inst">Ludwig-Maximilians-Universität München · 2024</span>
+            </summary>
+            <div class="edu-body">
+              <ul class="education-bullets">
+                <li>
+                  Graduated grade 1.5 (First Class); deep-learning thesis, research in computational
+                  biology/bioinformatics.
+                </li>
+                <li>Top 20% in class of 153.</li>
+                <li>Awarded LMU SIST study-completion scholarship from DAAD for academic excellence.</li>
+                <li>
+                  Orchestrated/hosted 2022 Welcome Event, logistics and activities for incoming students.
+                </li>
+                <li>
+                  Tutored 'Machine Learning in Image Analysis' and 'Introduction to single-cell RNA sequence
+                  data analysis with ScanPy'.
+                </li>
+              </ul>
+            </div>
+          </details>
+          <details class="education-entry">
+            <summary>
+              <span class="edu-degree">M.Sc. Agribusiness Management</span>
+              <span class="edu-inst">Rome Business School · 2020</span>
+            </summary>
+            <div class="edu-body">
+              <ul class="education-bullets">
+                <li>Graduated 27/30 (Distinction).</li>
+              </ul>
+            </div>
+          </details>
+          <details class="education-entry">
+            <summary>
+              <span class="edu-degree">B.Sc. Agriculture</span>
+              <span class="edu-inst">Dr PDKV, Amravati · 2018</span>
+            </summary>
+            <div class="edu-body">
+              <ul class="education-bullets">
+                <li>Graduated 8.45/10 (First Class).</li>
+                <li>Captained badminton team, runners-up in inter-university competition.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+
+        <div class="about-details">
+          <div class="about-col" id="stack">
+            <h3>Stack</h3>
+            <dl class="compact-list">
+              <div class="compact-item">
+                <dt>Data</dt>
+                <dd>dbt · BigQuery · Airbyte · Airflow · Snowplow · Informatica IICS</dd>
+              </div>
+              <div class="compact-item">
+                <dt>Code &amp; Infra</dt>
+                <dd>
+                  Python · SQL · R · Bash · GCP / Azure / AWS · Docker · Terraform / OpenTofu · Git · CI/CD
+                </dd>
+              </div>
+              <div class="compact-item">
+                <dt>Analytics</dt>
+                <dd>Lightdash · Looker Studio · Power BI · Tableau · A/B testing</dd>
+              </div>
+              <div class="compact-item">
+                <dt>ML</dt>
+                <dd>PyTorch · scikit-learn · Vision Transformers · self-supervised learning</dd>
+              </div>
+            </dl>
+          </div>
+          <div class="about-col">
+            <h3>Languages</h3>
+            <p class="lang-line">
+              English · Hindi · Telugu (native) · Italian B2 · German B2.1 (currently in B2.2 course)
+            </p>
+          </div>
+        </div>
+
+        <div class="about-personal">
+          <h3>Away from the keyboard</h3>
+          <p>
+            I enjoy reading, Stoicism, badminton, working out and creative writing. By the way, I can also
+            make latte art.
+          </p>
+          <p class="project-note">
+            Side project:
+            <a
+              href="https://github.com/dineshpalli/cloudresumechallenge-azure"
+              rel="noopener noreferrer"
+              target="_blank"
+              >Cloud Resume Challenge</a
+            >
+            — an Azure portfolio using Python Functions, Cosmos DB, Terraform and GitHub Actions.
+          </p>
+        </div>
+      </section>
+
+      <!-- ▸ CONTACT -->
+      <section id="contact" class="chapter">
+        <h2>Let’s <em>talk.</em></h2>
+        <div class="contact-links">
+          <a href="mailto:himself@dineshpalli.com" class="contact-link">himself@dineshpalli.com</a>
+          <a
+            href="https://www.linkedin.com/in/dineshpalli/"
+            rel="noopener noreferrer"
+            target="_blank"
+            class="contact-link"
+            >LinkedIn</a
+          >
+          <a
+            href="https://github.com/dineshpalli"
+            rel="noopener noreferrer"
+            target="_blank"
+            class="contact-link"
+            >GitHub</a
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span class="footer-mark">Dinesh Palli · Hamburg</span>
+        <a href="#top" class="back-to-top">Back to top</a>
+      </div>
+    </footer>
+
+    <script src="creative.js"></script>
+  </body>
+</html>

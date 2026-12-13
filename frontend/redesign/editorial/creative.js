@@ -1,0 +1,314 @@
+(function () {
+  var c = document.getElementById("data-canvas");
+  if (!c) return;
+  var ctx = c.getContext("2d");
+  if (!ctx) return;
+  var hero = c.closest(".hero") || c.parentElement;
+  var btns = document.querySelectorAll("[data-shape]");
+  var dpr = Math.min(devicePixelRatio || 1, 2);
+  var W,
+    H,
+    N,
+    mode = "noise",
+    angle = 0,
+    morphT = 1;
+  var mx = 0,
+    my = 0;
+  var motion = matchMedia("(prefers-reduced-motion:reduce)"),
+    rm = motion.matches;
+  motion.addEventListener("change", function () {
+    rm = motion.matches;
+    if (rm) snap();
+    start();
+  });
+  var inView = true,
+    vis = true,
+    painted = false,
+    raf = 0;
+  var PI = Math.PI,
+    TAU = PI * 2,
+    sin = Math.sin,
+    cos = Math.cos,
+    floor = Math.floor;
+  // Each dot retains its current, target and starting position through a morph.
+  var px, py, pz, tx, ty, tz, ox, oy, oz, colors, prd, sortBuf, idxs;
+  function seededRandom(i) {
+    var x = sin(i * 127.1 + 311.7) * 43758.5453;
+    return x - floor(x);
+  }
+  function alloc(n) {
+    N = n;
+    px = new Float32Array(N);
+    py = new Float32Array(N);
+    pz = new Float32Array(N);
+    tx = new Float32Array(N);
+    ty = new Float32Array(N);
+    tz = new Float32Array(N);
+    ox = new Float32Array(N);
+    oy = new Float32Array(N);
+    oz = new Float32Array(N);
+    colors = new Array(N);
+    prd = new Float32Array(N);
+    sortBuf = new Float32Array(N * 4);
+    idxs = new Array(N);
+    for (var i = 0; i < N; i++) idxs[i] = i;
+  }
+  function generateRing() {
+    var R = 0.52,
+      r = 0.17,
+      nS = N === 5832 ? 54 : 13,
+      pPS = N / nS;
+    for (var i = 0; i < N; i++) {
+      var s = i % nS,
+        t = ((i / nS) | 0) / pPS,
+        v = t * TAU,
+        u = (s * TAU) / nS + v * 3,
+        h1 = seededRandom(i),
+        h2 = seededRandom(i + N),
+        h3 = seededRandom(i + N * 2);
+      u += 0.1 * (h3 - 0.5);
+      v += 0.025 * (h2 - 0.5);
+      var rr = r * (1 + 0.23 * sin(v * 3 + u * 2) + 0.07 * sin(v * 7 + u)),
+        cr2 = R + rr * cos(u) + 0.012 * (h1 - 0.5);
+      tx[i] = cr2 * cos(v);
+      ty[i] = cr2 * sin(v);
+      tz[i] = rr * sin(u) + 0.085 * sin(v * 3) + 0.008 * (h1 - 0.5);
+      if (h1 > 0.95) {
+        var sc = 1 + h2 * 0.24;
+        tx[i] *= sc;
+        ty[i] *= sc;
+        tz[i] *= sc;
+      }
+    }
+  }
+  function generateGrid() {
+    var s = Math.round(Math.pow(N, 1 / 3)),
+      sp = 0.7 / (s - 1);
+    for (var i = 0; i < N; i++) {
+      var ix = i % s,
+        iy = ((i / s) | 0) % s,
+        iz = (i / (s * s)) | 0;
+      tx[i] = (ix - (s - 1) / 2) * sp;
+      ty[i] = (iy - (s - 1) / 2) * sp;
+      tz[i] = (iz - (s - 1) / 2) * sp;
+    }
+  }
+  function generateWave() {
+    var cols = N === 5832 ? 81 : 47,
+      rows = Math.ceil(N / cols),
+      sx = 1.0 / (cols - 1),
+      sz = 0.7 / Math.max(rows - 1, 1);
+    for (var i = 0; i < N; i++) {
+      var ix = i % cols,
+        iz = (i / cols) | 0,
+        x = (ix - (cols - 1) / 2) * sx,
+        z = (iz - (rows - 1) / 2) * sz;
+      tx[i] = x;
+      tz[i] = z;
+      ty[i] = 0.1 * sin(x * 9 + z * 3) + 0.05 * cos(x * 4 - z * 8) + 0.03 * sin(z * 14);
+    }
+  }
+  function snap() {
+    for (var i = 0; i < N; i++) {
+      px[i] = tx[i];
+      py[i] = ty[i];
+      pz[i] = tz[i];
+    }
+    morphT = 1;
+  }
+  function setTarget(m) {
+    for (var i = 0; i < N; i++) {
+      ox[i] = px[i];
+      oy[i] = py[i];
+      oz[i] = pz[i];
+    }
+    if (m === "noise") generateRing();
+    else if (m === "structure") generateGrid();
+    else generateWave();
+    if (rm) {
+      snap();
+    } else morphT = 0;
+  }
+  function setColors(m) {
+    var red, green, blue;
+    for (var i = 0; i < N; i++) {
+      var v = seededRandom(i),
+        v2 = seededRandom(i + N);
+      if (m === "noise") {
+        if (v < 0.5) {
+          var s = v * 2;
+          red = (184 + 67 * s) | 0;
+          green = (115 + 91 * s) | 0;
+          blue = (51 + 126 * s) | 0;
+        } else {
+          var s = (v - 0.5) * 2;
+          red = (251 + 4 * s) | 0;
+          green = (206 + 49 * s) | 0;
+          blue = (177 + 63 * s) | 0;
+        }
+        prd[i] = 1.1 + v2 * 0.5;
+      } else if (m === "structure") {
+        red = (140 + v * 80) | 0;
+        green = (165 + v * 70) | 0;
+        blue = (210 + v * 45) | 0;
+        prd[i] = 1.2 + v2 * 0.4;
+      } else {
+        red = (60 + v * 80) | 0;
+        green = (195 + v * 55) | 0;
+        blue = (140 + v * 80) | 0;
+        prd[i] = 1.1 + v2 * 0.5;
+      }
+      colors[i] = `rgb(${red}, ${green}, ${blue})`;
+    }
+  }
+  function resize() {
+    var r = c.parentElement.getBoundingClientRect();
+    W = r.width;
+    H = r.height || W / 1.24;
+    c.width = W * dpr;
+    c.height = H * dpr;
+    var nn = W < 420 ? 2197 : 5832;
+    if (nn !== N) {
+      alloc(nn);
+      setColors(mode);
+      setTarget(mode);
+      snap();
+    }
+  }
+  function draw(elapsed = 0) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (morphT < 1) {
+      morphT = Math.min(1, morphT + elapsed / 680);
+      var t = morphT * morphT * (3 - 2 * morphT);
+      for (var i = 0; i < N; i++) {
+        px[i] = ox[i] + (tx[i] - ox[i]) * t;
+        py[i] = oy[i] + (ty[i] - oy[i]) * t;
+        pz[i] = oz[i] + (tz[i] - oz[i]) * t;
+      }
+      if (morphT >= 1) snap();
+    }
+    var ta = 0.32 + 0.36 * sin(angle),
+      coTA = cos(ta),
+      siTA = sin(ta),
+      tX = 0.65 + 0.12 * sin(angle * 1.6) + my * 0.22,
+      tZ = -0.36 + mx * 0.22,
+      coTX = cos(tX),
+      siTX = sin(tX),
+      coTZ = cos(tZ),
+      siTZ = sin(tZ),
+      sc = Math.min(W * 0.57, H * 0.67),
+      pD = 2.8,
+      cx2 = W / 2,
+      cy2 = H / 2;
+    for (var i = 0; i < N; i++) {
+      var x = px[i],
+        y = py[i],
+        z = pz[i],
+        x1 = x * coTA + z * siTA,
+        y1 = y,
+        z1 = -x * siTA + z * coTA,
+        x2 = x1,
+        y2 = y1 * coTX - z1 * siTX,
+        z2 = y1 * siTX + z1 * coTX,
+        x3 = x2 * coTZ - y2 * siTZ,
+        y3 = x2 * siTZ + y2 * coTZ,
+        z3 = z2,
+        ps = pD / (pD - z3),
+        o = i * 4;
+      sortBuf[o] = x3 * ps * sc + cx2;
+      sortBuf[o + 1] = y3 * ps * sc + cy2;
+      sortBuf[o + 2] = z3;
+      sortBuf[o + 3] = ps;
+    }
+    idxs.sort(function (a, b) {
+      return sortBuf[a * 4 + 2] - sortBuf[b * 4 + 2];
+    });
+    for (var j = 0; j < N; j++) {
+      var i = idxs[j],
+        o = i * 4,
+        d = (sortBuf[o + 2] + 0.6) / 1.2;
+      if (d < 0) d = 0;
+      if (d > 1) d = 1;
+      var al = 0.3 + d * 0.7,
+        r2 = prd[i] * sortBuf[o + 3] * Math.max(0.65, Math.min(W / 680, 1.4));
+      ctx.globalAlpha = al;
+      ctx.fillStyle = colors[i];
+      ctx.beginPath();
+      ctx.arc(sortBuf[o], sortBuf[o + 1], r2, 0, TAU);
+      ctx.fill();
+    }
+    if (!painted) {
+      painted = true;
+      if (hero) hero.classList.add("js-art-ready");
+    }
+  }
+  var lastFrame = 0;
+  function loop(now) {
+    if (!vis) {
+      raf = 0;
+      return;
+    }
+    // Limit canvas work on high-refresh screens and avoid jumps after a hidden tab.
+    var elapsed = Math.min(now - lastFrame, 50);
+    if (elapsed >= 1000 / 42 || rm) {
+      lastFrame = now;
+      if (!rm) angle += elapsed * 0.00054;
+      draw(elapsed);
+    }
+    if (rm) {
+      raf = 0;
+      return;
+    }
+    raf = requestAnimationFrame(loop);
+  }
+  function start() {
+    if (raf) return;
+    if (!vis) return;
+    if (rm) {
+      draw();
+    } else raf = requestAnimationFrame(loop);
+  }
+  btns.forEach(function (b) {
+    b.setAttribute("aria-pressed", b.getAttribute("data-shape") === "noise" ? "true" : "false");
+    b.addEventListener("click", function () {
+      var s = b.getAttribute("data-shape");
+      if (s === mode) return;
+      mode = s;
+      btns.forEach(function (x) {
+        x.setAttribute("aria-pressed", x === b ? "true" : "false");
+      });
+      setColors(mode);
+      setTarget(mode);
+      start();
+    });
+  });
+  c.addEventListener("pointermove", function (e) {
+    var r = c.getBoundingClientRect();
+    mx = ((e.clientX - r.left) / r.width) * 2 - 1;
+    my = ((e.clientY - r.top) / r.height) * 2 - 1;
+  });
+  c.addEventListener("pointerleave", function () {
+    mx = 0;
+    my = 0;
+  });
+  new IntersectionObserver(function (e) {
+    inView = e[0].isIntersecting;
+    vis = inView && !document.hidden;
+    if (vis) start();
+  }).observe(c);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      vis = false;
+    } else {
+      vis = inView;
+      start();
+    }
+  });
+  new ResizeObserver(function () {
+    resize();
+    if (painted) draw();
+  }).observe(c.parentElement);
+  resize();
+  start();
+})();
