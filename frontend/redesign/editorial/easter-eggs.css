@@ -1,4 +1,4 @@
-.hobby {
+.egg {
   position: relative;
   display: inline-block;
   vertical-align: baseline;
@@ -14,11 +14,11 @@
 }
 
 /* Keep the original text in flow, including its natural kerning. */
-.hobby-word {
+.egg-word {
   transition: visibility 0s 230ms;
 }
 
-.hobby-letters {
+.egg-letters {
   position: absolute;
   inset: 0;
   visibility: hidden;
@@ -27,22 +27,22 @@
   user-select: none;
 }
 
-.hobby:is(.hovered, .playing) .hobby-word {
+.egg:is(.hovered, .playing) .egg-word {
   visibility: hidden;
   transition-delay: 0s;
 }
 
-.hobby:is(.hovered, .playing) .hobby-letters {
+.egg:is(.hovered, .playing) .egg-letters {
   visibility: visible;
   transition-delay: 0s;
 }
 
-.hobby-letters span {
+.egg-letters span {
   display: inline-block;
   transition: transform 230ms ease-out, opacity 170ms ease-out;
 }
 
-.hobby svg {
+.egg svg {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -60,24 +60,30 @@
   transition: transform 150ms ease-in, opacity 130ms;
 }
 
-.hobby .accent {
+.egg .accent {
   color: var(--copper);
 }
 
-.hobby:is(.hovered, .playing) .hobby-letters span {
+.egg:is(.hovered, .playing) .egg-letters span {
   transform: translateX(calc(var(--offset) * -0.44em)) rotate(calc(var(--offset) * 14deg)) scale(0.2);
   opacity: 0;
   transition-delay: var(--delay);
 }
 
-.hobby:is(.hovered, .playing) svg {
+.egg:is(.hovered, .playing) svg {
   opacity: 1;
   transform: translate(-50%, -50%) scale(1);
   transition: transform 320ms 130ms cubic-bezier(0.2, 1.5, 0.4, 1), opacity 150ms 130ms;
 }
 
-.hobby:is(.hovered, .playing) svg :is(.turn-page, .stoic-sun, .shuttle, .shuttle-shadow, .lift, .ink-line, .pencil, .foam) {
-  animation: var(--motion) var(--duration, 1.65s) ease-in-out 320ms infinite both;
+/* A moving SVG group carries its children along just once. */
+:where(.egg svg *) {
+  --motion: none;
+}
+
+.egg:is(.hovered, .playing) svg * {
+  animation: var(--duration, 1.65s) var(--easing, ease-in-out) var(--delay, 320ms) infinite both;
+  animation-name: var(--motion);
 }
 
 .turn-page {
@@ -154,8 +160,75 @@
   46%, 80% { transform: scale(1); opacity: 1; }
 }
 
+/* Keep the stage description visible while its label transforms. */
+.flow-label {
+  position: relative;
+  width: fit-content;
+  margin-inline: auto;
+}
+
+.flow-label svg {
+  width: 2.8rem;
+  height: 1.7rem;
+  stroke: none;
+}
+
+@media (max-width: 650px) {
+  .flow-label {
+    margin-inline: 0;
+  }
+}
+
+.packet {
+  --motion: ingest;
+  --duration: 1.1s;
+}
+.packet:nth-child(2), .chart-bar:nth-child(2) { --delay: 450ms; }
+.packet:nth-child(3), .chart-bar:nth-child(3) { --delay: 580ms; }
+@keyframes ingest {
+  0% { transform: translateX(-3px); opacity: 0.3; }
+  50% { opacity: 1; }
+  100% { transform: translateX(5px); opacity: 0.3; }
+}
+
+.pinwheel {
+  --motion: spin-wheel;
+  --easing: linear;
+  transform-origin: center;
+}
+@keyframes spin-wheel {
+  to { transform: rotate(360deg); }
+}
+
+.query-lens { --motion: scan-chart; }
+@keyframes scan-chart {
+  0%, 100% { transform: translate(-2px, 0); }
+  45% { transform: translate(2px, -1px); }
+  70% { transform: translate(1px, 2px); }
+}
+
+.model-path {
+  --motion: merge-paths;
+  --vertical: -2px;
+}
+.model-path:nth-child(2) { --vertical: 2px; }
+@keyframes merge-paths {
+  0%, 100% { transform: translate(-2px, calc(-1 * var(--vertical))); }
+  50% { transform: translate(2px, var(--vertical)); }
+}
+
+.chart-bar {
+  --motion: grow-bar;
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+@keyframes grow-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  45%, 65% { transform: scaleY(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .hobby * {
+  .egg * {
     transition: none !important;
     animation: none !important;
   }

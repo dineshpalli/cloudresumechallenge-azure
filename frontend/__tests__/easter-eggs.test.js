@@ -1,0 +1,62 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
+const page = fs.readFileSync(path.join(__dirname, '../redesign/editorial/index.html'), 'utf8');
+
+function pointer(element, event, pointerType = 'mouse') {
+  element.dispatchEvent(Object.assign(new Event(event), { pointerType }));
+}
+
+beforeEach(() => {
+  jest.useFakeTimers();
+  document.body.innerHTML = new DOMParser().parseFromString(page, 'text/html').body.innerHTML;
+  jest.isolateModules(() => require('../redesign/editorial/easter-eggs'));
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+  document.body.replaceChildren();
+});
+
+test('pipeline buttons retain their label, description and accessible name', () => {
+  const stages = [...document.querySelectorAll('.flow-step')];
+  expect(stages.map(stage => stage.querySelector('.egg-word').textContent))
+    .toEqual(['Airbyte', 'Airflow', 'BigQuery', 'dbt', 'BI']);
+  for (const stage of stages) {
+    const word = stage.querySelector('.egg-word').textContent;
+    const sub = stage.querySelector('.flow-sub').textContent;
+    expect(stage).toHaveAccessibleName(`${word}, ${sub}`);
+    expect(stage.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+  }
+});
+
+test('each pipeline and hobby animation responds independently and resets on exit or cancellation', () => {
+  const eggs = document.querySelectorAll('.egg');
+  expect(eggs).toHaveLength(11);
+  for (const egg of eggs) {
+    for (const exit of ['pointerleave', 'pointercancel']) {
+      pointer(egg, 'pointerenter');
+      expect(egg).toHaveClass('hovered');
+      expect(document.querySelectorAll('.hovered')).toHaveLength(1);
+      pointer(egg, exit);
+      expect(egg).not.toHaveClass('hovered');
+    }
+  }
+});
+
+test('a tap plays once and a second activation restarts the timer', () => {
+  const stage = document.querySelector('.flow-step');
+  pointer(stage, 'pointerenter', 'touch');
+  expect(stage).not.toHaveClass('hovered');
+  stage.click();
+  jest.advanceTimersByTime(1500);
+  stage.click();
+  jest.advanceTimersByTime(500);
+  expect(stage).toHaveClass('playing');
+  jest.advanceTimersByTime(1500);
+  expect(stage).not.toHaveClass('playing');
+});
+
+test('creative writing still links to the Quora profile', () => {
+  expect(document.querySelector('.interests a')).toHaveAttribute('href', 'https://www.quora.com/profile/Dinesh-Palli');
+});

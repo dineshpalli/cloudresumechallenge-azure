@@ -10,7 +10,7 @@
     <title>Dinesh Palli — Data Engineer & Open-source Contributor</title>
     <meta name="theme-color" content="#102924" />
     <link rel="stylesheet" href="editorial.css" />
-    <link rel="stylesheet" href="hobbies.css" />
+    <link rel="stylesheet" href="easter-eggs.css" />
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to main content</a>
@@ -180,30 +180,76 @@
         </p>
         <div role="group" class="platform-flow" aria-label="Simplified platform flow">
           <div class="flow-stages">
-            <div class="flow-step">
-              <span class="flow-label">Airbyte</span>
+            <button type="button" class="flow-step egg">
+              <span class="flow-label">
+                <span class="egg-word">Airbyte</span>
+                <svg viewBox="0 0 52 32" aria-hidden="true">
+                  <g fill="#6153ce">
+                    <circle class="packet" cx="6" cy="16" r="3" />
+                    <circle class="packet" cx="16" cy="16" r="3" />
+                    <circle class="packet" cx="26" cy="16" r="3" />
+                  </g>
+                  <path d="M33 16h15m-8-8 8 8-8 8" stroke="#6153ce" stroke-width="4" />
+                </svg>
+              </span>
               <span class="flow-sub">21 sources</span>
-            </div>
+            </button>
             <span class="flow-rule" aria-hidden="true"></span>
-            <div class="flow-step">
-              <span class="flow-label">Airflow</span>
+            <button type="button" class="flow-step egg">
+              <span class="flow-label">
+                <span class="egg-word">Airflow</span>
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <g class="pinwheel">
+                    <path fill="#1874ca" d="M16 16Q6 6 16 1l4 4Z" />
+                    <path fill="#16a16d" d="M16 16Q26 6 31 16l-4 4Z" />
+                    <path fill="#ef4746" d="M16 16Q26 26 16 31l-4-4Z" />
+                    <path fill="#13bcd1" d="M16 16Q6 26 1 16l4-4Z" />
+                  </g>
+                  <circle cx="16" cy="16" r="1.6" fill="white" />
+                </svg>
+              </span>
               <span class="flow-sub">orchestration</span>
-            </div>
+            </button>
             <span class="flow-rule" aria-hidden="true"></span>
-            <div class="flow-step">
-              <span class="flow-label">BigQuery</span>
+            <button type="button" class="flow-step egg">
+              <span class="flow-label">
+                <span class="egg-word">BigQuery</span>
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <path fill="#3377db" d="M8 2h16l8 14-8 14H8L0 16Z" />
+                  <g class="query-lens" stroke="white">
+                    <circle cx="14" cy="14" r="7" stroke-width="2.4" />
+                    <path d="M19 19l5 5" stroke-width="3" />
+                    <path d="M11 16v-2m3 2v-5m3 5v-3" />
+                  </g>
+                </svg>
+              </span>
               <span class="flow-sub">warehouse</span>
-            </div>
+            </button>
             <span class="flow-rule" aria-hidden="true"></span>
-            <div class="flow-step">
-              <span class="flow-label">dbt</span>
+            <button type="button" class="flow-step egg">
+              <span class="flow-label">
+                <span class="egg-word">dbt</span>
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <g stroke="#ed5638" stroke-width="4">
+                    <path class="model-path" d="M5 26 26 5m-8 0h8v8" />
+                    <path class="model-path" d="M5 6l21 21m0-8v8h-8" />
+                  </g>
+                </svg>
+              </span>
               <span class="flow-sub">49+ models</span>
-            </div>
+            </button>
             <span class="flow-rule" aria-hidden="true"></span>
-            <div class="flow-step">
-              <span class="flow-label">BI</span>
+            <button type="button" class="flow-step egg">
+              <span class="flow-label">
+                <span class="egg-word">BI</span>
+                <svg viewBox="0 0 32 32" aria-hidden="true">
+                  <rect class="chart-bar" fill="#b46b0b" x="3" y="17" width="7" height="12" rx="1.5" />
+                  <rect class="chart-bar" fill="#e99d06" x="12" y="10" width="7" height="19" rx="1.5" />
+                  <rect class="chart-bar" fill="#ffc624" x="21" y="3" width="7" height="26" rx="1.5" />
+                </svg>
+              </span>
               <span class="flow-sub">dashboards</span>
-            </div>
+            </button>
           </div>
           <p class="flow-caption">Simplified platform flow</p>
         </div>
@@ -999,8 +1045,8 @@
           <h3>Away from the keyboard</h3>
           <p class="interests">
             I enjoy
-            <button type="button" class="hobby">
-              <span class="hobby-word">reading</span>
+            <button type="button" class="egg">
+              <span class="egg-word">reading</span>
               <svg viewBox="0 0 56 40" aria-hidden="true">
                 <path d="M5 11v21q12-3 23 2 11-5 23-2V11" />
                 <path fill="var(--paper)" d="M28 31Q19 26 8 29V8q11-3 20 2 9-5 20-2v21Q37 26 28 31Z" />
@@ -1008,16 +1054,16 @@
                 <path class="turn-page accent" fill="currentColor" d="M28 10q8-7 17-6v21q-10 0-17 6Z" />
               </svg>
             </button>,
-            <button type="button" class="hobby">
-              <span class="hobby-word">Stoicism</span>
+            <button type="button" class="egg">
+              <span class="egg-word">Stoicism</span>
               <svg viewBox="0 0 56 40" aria-hidden="true">
                 <circle class="stoic-sun accent" cx="39" cy="12" r="8" fill="currentColor" />
                 <path fill="var(--paper)" d="M12 8h30v5H12zM18 16h18v15H18zM15 31h24v4H15z" />
                 <path d="M10 36h34M23 17v11m8-11v11M14 13a3 3 0 1 0 6 0m14 0a3 3 0 1 0 6 0" />
               </svg>
             </button>,
-            <button type="button" class="hobby">
-              <span class="hobby-word">badminton</span>
+            <button type="button" class="egg">
+              <span class="egg-word">badminton</span>
               <svg viewBox="0 0 56 40" aria-hidden="true">
                 <g class="shuttle">
                   <path fill="var(--paper)" d="M24 24 16 6l6 2 6-4 6 4 6-2-8 18Z" />
@@ -1027,8 +1073,8 @@
                 <path class="shuttle-shadow" d="M20 37h16" />
               </svg>
             </button>,
-            <button type="button" class="hobby">
-              <span class="hobby-word">working out</span>
+            <button type="button" class="egg">
+              <span class="egg-word">working out</span>
               <svg viewBox="0 0 56 40" aria-hidden="true">
                 <path d="M7 36h42" />
                 <g class="lift">
@@ -1042,9 +1088,9 @@
               </svg>
             </button>
             and
-            <a class="hobby" href="https://www.quora.com/profile/Dinesh-Palli" target="_blank"
+            <a class="egg" href="https://www.quora.com/profile/Dinesh-Palli" target="_blank"
               rel="noopener noreferrer" aria-label="Creative writing on Quora (opens in a new tab)">
-              <span class="hobby-word">creative writing</span>
+              <span class="egg-word">creative writing</span>
               <svg viewBox="0 0 56 40" aria-hidden="true">
                 <path class="ink-line" pathLength="1" d="M3 30q4-6 7 0t7 0 7 0 7 0" />
                 <g class="pencil">
@@ -1054,8 +1100,8 @@
                 </g>
               </svg>
             </a>. By the way, I can also make
-            <button type="button" class="hobby">
-              <span class="hobby-word">latte art</span>
+            <button type="button" class="egg">
+              <span class="egg-word">latte art</span>
               <svg viewBox="0 0 56 40" aria-hidden="true">
                 <path d="M42 14h4a6 6 0 0 1 0 12h-4" stroke-width="3" />
                 <circle cx="26" cy="20" r="17" fill="var(--paper)" />
@@ -1102,6 +1148,6 @@
     </main>
 
     <script src="creative.js"></script>
-    <script src="hobbies.js"></script>
+    <script src="easter-eggs.js"></script>
   </body>
 </html>
