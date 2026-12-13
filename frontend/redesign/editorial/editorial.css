@@ -541,6 +541,28 @@ details.eng-details > summary:focus-visible {
   border-top: 1px solid var(--rule);
 }
 
+.experience-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.22em;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+.experience-toggle::after {
+  content: "+";
+  color: var(--copper);
+  font-size: 0.55em;
+}
+
+.experience-toggle[aria-expanded="true"]::after {
+  content: "\2212";
+}
+
 ol.timeline {
   list-style: none;
   position: relative;

@@ -1,4 +1,34 @@
 (function () {
+  const heading = document.querySelector("#journey > h2");
+  const entries = Array.from(document.querySelectorAll("#career-timeline details.career-entry"));
+  if (!heading || !entries.length) return;
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "experience-toggle";
+  button.textContent = heading.textContent;
+  button.setAttribute("aria-controls", "career-timeline");
+
+  const allOpen = () => entries.every((entry) => entry.open);
+  function syncButton() {
+    const expanded = allOpen();
+    button.setAttribute("aria-expanded", String(expanded));
+    button.setAttribute("aria-label", expanded ? "Experience: collapse all roles" : "Experience: expand all roles");
+  }
+
+  button.addEventListener("click", () => {
+    const expand = !allOpen();
+    entries.forEach((entry) => {
+      entry.open = expand;
+    });
+    syncButton();
+  });
+  entries.forEach((entry) => entry.addEventListener("toggle", syncButton));
+  syncButton();
+  heading.replaceChildren(button);
+})();
+
+(function () {
   var c = document.getElementById("data-canvas");
   if (!c) return;
   var ctx = c.getContext("2d");
