@@ -1,4 +1,5 @@
 /* Orange palette override — loads after ../styles.css */
+/* Studio spread composition — v studio-3 */
 
 /* ── Base ── */
 body{color:#141715;background:#F4F5EF}
@@ -8,58 +9,105 @@ a:hover{color:#7C260E}
 /* ── Skip link ── */
 .skip-link{background:#141715;color:#F4F5EF}
 
-/* ── Header ── */
-.site-header{background:#FF5B35;border-bottom-color:#141715}
-.wordmark{color:#141715}.wordmark:hover{color:#141715}
-.header-context{color:#141715}
-.site-header nav a{color:#141715}
-.site-header nav a:hover{color:#141715}
-.site-header nav a:focus-visible{outline-color:#141715}
+/* ── Header — nav-only, full-width grid ── */
+.site-header{background:#F4F5EF;border-bottom:1px solid #141715}
+.header-inner{width:100%;max-width:100%;padding:0 clamp(1.2rem,4vw,3rem);box-sizing:border-box}
+.site-header nav{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.site-header nav a{color:#141715;font-weight:600;font-size:clamp(14px,1.1vw,18px);display:flex;align-items:center;justify-content:center;min-height:56px;min-width:44px;padding:0 0.5rem;text-decoration:none;white-space:nowrap}
+.site-header nav a:hover{color:#A83818}
+.site-header nav a:focus-visible{outline:2px solid #141715;outline-offset:-2px}
 
 /* ── Labels ── */
 .label{color:#141715}
+.intro-label{font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#555D52;margin-bottom:0.5rem}
 
-/* ── Hero ── */
-.hero{background:#FF5B35;color:#141715}
-.hero-eyebrow{color:#141715}
-.hero-headline .line-noise{color:#141715}
-.hero-headline .line-signal{color:#141715}
-.hero-desc{color:#141715}
-.hero-links .hero-link{color:#141715;border-bottom-color:#141715}
-.hero-link:hover{color:#141715;border-color:#141715}
-.hero-link:focus-visible{outline-color:#141715}
+/* ── Hero — studio spread on cream ── */
+.hero{background:#F4F5EF;color:#141715;display:block;padding:24px clamp(1.2rem,4vw,3rem) 0}
 
-/* Hero context */
-.hero-context{border-top-color:rgba(20,23,21,0.2);color:#141715}
-.hero-context-sep{background:rgba(20,23,21,0.3)}
+/* Identity masthead */
+.identity-masthead{margin-bottom:clamp(1.5rem,2.5vw,2rem)}
+.studio-name{font-size:clamp(4rem,10vw,10rem);font-weight:800;line-height:1.05;letter-spacing:-0.03em;color:#141715;margin:0}
+.studio-name .name-first,.studio-name .name-last{display:inline}
+.masthead-rule{border:none;border-top:1px solid #141715;margin:clamp(0.5rem,1vw,0.75rem) 0}
+.identity-meta{display:flex;gap:clamp(1rem,3vw,2.5rem);font-size:14px;color:#555D52;flex-wrap:wrap}
+
+/* Studio spread — 2-column grid (desktop ≥1001) */
+.studio-spread{display:grid;grid-template-columns:5fr 6fr;gap:24px clamp(24px,2.5vw,32px);align-items:start}
+.personal-intro{grid-column:1;grid-row:1}
+.studio-work{grid-column:1;grid-row:2}
+.studio-art{grid-column:2;grid-row:1 / span 2;align-self:start}
+
+/* Left — personal intro */
+.personal-intro{min-width:0}
+.personal-lead{font-size:clamp(20px,1.5vw,22px);line-height:1.4;font-weight:700;color:#141715;margin-bottom:0.6rem}
+.personal-body{font-size:16px;line-height:1.6;color:#3F443E;margin-bottom:1rem}
+.intro-links{display:flex;flex-direction:row;flex-wrap:wrap;gap:0.5rem 1.5rem;margin-bottom:1rem}
+.intro-link{font-size:15px;font-weight:600;color:#A83818;text-decoration:underline;text-underline-offset:0.18em;text-decoration-thickness:1px;min-height:44px;display:inline-flex;align-items:center}
+.intro-link:hover{color:#7C260E}
+.intro-link:focus-visible{outline:2px solid #141715;outline-offset:2px}
+.personal-aside{font-size:16px;line-height:1.6;color:#555D52}
+
+/* Centre — art in orange frame */
+.studio-art{min-width:0;background:#FF5B35;padding:clamp(12px,1.2vw,20px)}
+.art-title{font-family:Georgia,Times,serif;font-size:20px;font-style:italic;color:#141715;margin-bottom:0.5rem;opacity:0.85}
+.art-title em{font-style:italic}
+.hero-figure{width:100%;margin:0}
+.sculpture-stage{position:relative;aspect-ratio:600/520;width:100%}
+.sculpture-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:auto}
+.js-art-ready .sculpture-stage canvas{display:block}
+.js-art-ready .sculpture-fallback{display:none}
+.sculpture-fallback{width:100%;height:auto}
 
 /* Art controls */
-.art-buttons{border-color:#141715}
-.art-buttons button{color:#141715;background:transparent;border-right-color:#141715}
+.art-controls{margin-top:0.5rem;text-align:center;display:none}
+.js-art-ready .art-controls{display:block}
+.art-buttons{display:inline-flex;border:1px solid #141715;overflow:hidden}
+.art-buttons button{font-size:13px;font-weight:600;padding:.3em .75em;color:#141715;background:transparent;min-height:32px;min-width:48px;border-right:1px solid #141715;transition:background .15s,color .15s}
+.art-buttons button:last-of-type{border-right:none}
 .art-buttons button[aria-pressed="true"]{background:#141715;color:#F4F5EF}
-.art-buttons button:focus-visible{outline-color:#141715}
+.art-buttons button:focus-visible{outline:2px solid #141715;outline-offset:-2px}
 
-/* ── Work section (dark) ── */
-.work-section{background:#141715;color:#F4F5EF}
-.work-section .label{color:#B8BDB5}
-.work-heading h2{color:#F4F5EF}
-.work-header{border-bottom-color:#3B4138}
-.work-intro p{color:#D0D3CA}
-.flow-label{color:#F4F5EF}
-.flow-sub{color:#B8BDB5}
-.flow-rule{background:#3B4138}
-.flow-caption{color:#B8BDB5}
-.work-metrics{border-top-color:#3B4138;border-bottom-color:#3B4138}
-.metric-num{color:#F4F5EF}
-.metric-label{color:#B8BDB5}
-.metric:not(:last-child){border-right-color:#3B4138}
-.work-contributions>p{color:#D0D3CA}
-.work-section .eng-details summary{color:#FF5B35}
-.work-section .eng-details summary:focus-visible{outline-color:#FF5B35}
-.work-section .eng-details p{color:#D0D3CA}
-.work-section .role-bullets li{color:#D0D3CA}
-.work-section a{color:#FF5B35}
-.work-section a:hover{color:#FF8A6A}
+/* Work index */
+.studio-work{min-width:0;scroll-margin-top:72px;border-top:1px solid #D9DDD2;padding-top:16px}
+.work-entry{display:block;text-decoration:none;color:#141715;padding:0.5rem 0}
+.work-entry:first-of-type{padding-top:0}
+.work-entry-cat{display:block;font-size:14px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#555D52;margin-bottom:0.15rem}
+.work-entry-title{display:block;font-size:clamp(22px,1.6vw,24px);font-weight:700;color:#141715;line-height:1.2;margin-bottom:0.25rem}
+.work-entry-desc{display:block;font-size:16px;line-height:1.5;color:#3F443E}
+.work-entry:hover .work-entry-title{color:#A83818}
+.work-entry:focus-visible{outline:2px solid #141715;outline-offset:4px}
+.work-entry-rule{border:none;border-top:1px solid #D9DDD2;margin:0.5rem 0}
+
+/* ── Work section — cream engineering feature ── */
+.work-section{background:#F4F5EF;color:#141715;padding:clamp(2rem,4vw,3rem) clamp(1.2rem,4vw,3rem) 1.5rem}
+.work-section .label{color:#555D52}
+.work-section-title{font-size:clamp(2rem,4vw,3.5rem);font-weight:800;letter-spacing:-0.03em;line-height:1.05;color:#141715;margin-bottom:clamp(1.5rem,2.5vw,2rem)}
+
+/* Engineering feature on cream */
+.engineering-feature{padding-top:0;scroll-margin-top:72px}
+.engineering-feature .work-header{grid-template-columns:minmax(0,1fr);border-bottom-color:#D9DDD2}
+.engineering-feature .work-header .work-intro p{text-align:justify}
+.engineering-context{font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:#555D52;margin-bottom:0.5rem}
+.hero-desc-moved{font-size:clamp(16px,1.1vw,18px);color:#555D52;margin-top:0.5rem}
+
+/* Work section cream overrides */
+.work-header{border-bottom-color:#D9DDD2}
+.work-intro p{color:#3F443E}
+.flow-label{color:#141715}
+.flow-sub{color:#555D52}
+.flow-rule{background:#D9DDD2}
+.flow-caption{color:#555D52}
+.work-metrics{border-top-color:#D9DDD2;border-bottom-color:#D9DDD2}
+.metric-num{color:#141715}
+.metric-label{color:#555D52}
+.metric:not(:last-child){border-right-color:#D9DDD2}
+.work-contributions>p{color:#3F443E}
+.work-section .eng-details summary{color:#A83818}
+.work-section .eng-details summary:focus-visible{outline-color:#A83818}
+.work-section .eng-details p{color:#3F443E}
+.work-section .role-bullets li{color:#3F443E}
+.work-section a{color:#A83818}
+.work-section a:hover{color:#7C260E}
 
 /* ── Journey section (dark) ── */
 .journey-section{background:#141715;color:#F4F5EF}
@@ -134,16 +182,40 @@ a:hover{color:#7C260E}
 .tl-flag{grid-area:flag;min-width:0}
 .work-thumb{grid-area:thumb;width:88px;height:88px;object-fit:contain;aspect-ratio:1;border-radius:3px;background:#F4F5EF;border:1px solid rgba(20,23,21,0.08);align-self:start;justify-self:end}
 
+/* ── Mobile ≤600px ── */
 @media(max-width:600px){
+.header-inner{padding:0 12px}
+.site-header nav a{font-size:14px;min-height:44px}
+.studio-name .name-first,.studio-name .name-last{display:block}
+.studio-name{font-size:clamp(3.5rem,15vw,5rem)}
+.studio-spread{grid-template-columns:1fr}
+.personal-intro{grid-column:1;grid-row:1}
+.studio-art{grid-column:1;grid-row:2;margin:0 calc(-1 * clamp(1.2rem,4vw,3rem))}
+.studio-work{grid-column:1;grid-row:3;display:block}
 .career-entry summary{grid-template-columns:minmax(0,1fr) 64px;gap:0.15rem 0.5rem;grid-template-areas:'date thumb' 'org thumb' 'role thumb' 'location thumb' 'flag thumb'}
 .work-thumb{width:64px;height:64px}
+.studio-work{scroll-margin-top:24px}
+.engineering-feature{scroll-margin-top:24px}
 }
 
+/* ── Tablet 601–1000px ── */
 @media(min-width:601px) and (max-width:1000px){
+.studio-spread{grid-template-columns:1fr 1fr;gap:24px}
+.personal-intro{grid-column:1;grid-row:1}
+.studio-art{grid-column:2;grid-row:1}
+.studio-work{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,1fr);gap:0 24px;align-items:start}
+.work-entry-rule{display:none}
+.studio-work .intro-label{grid-column:1/-1}
 .career-entry summary{grid-template-columns:minmax(100px,130px) minmax(0,1fr) 80px;gap:0.3rem 0.8rem;grid-template-areas:'date org thumb' 'role role thumb' 'location location thumb' 'flag flag thumb'}
+.studio-work .work-entry{padding-top:0}
 .work-thumb{width:80px;height:80px}
 }
 
 /* ── Focus on dark backgrounds ── */
 .contact-section a:focus-visible{outline-color:#141715}
 .site-footer a:focus-visible{outline-color:#F4F5EF}
+
+/* ── Reduced motion ── */
+@media(prefers-reduced-motion:reduce){
+*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}
+}
