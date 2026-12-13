@@ -1,19 +1,22 @@
-(function () {
-  const heading = document.querySelector("#journey > h2");
-  const entries = Array.from(document.querySelectorAll("#career-timeline details.career-entry"));
-  if (!heading || !entries.length) return;
+function setupGroupToggle(headingSelector, groupId, noun) {
+  const heading = document.querySelector(headingSelector);
+  const group = document.getElementById(groupId);
+  if (!heading || !group) return;
+  const entries = Array.from(group.querySelectorAll("details"));
+  if (!entries.length) return;
 
+  const label = heading.textContent.trim();
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "experience-toggle";
-  button.textContent = heading.textContent;
-  button.setAttribute("aria-controls", "career-timeline");
+  button.className = "group-toggle";
+  button.textContent = label;
+  button.setAttribute("aria-controls", groupId);
 
   const allOpen = () => entries.every((entry) => entry.open);
   function syncButton() {
     const expanded = allOpen();
     button.setAttribute("aria-expanded", String(expanded));
-    button.setAttribute("aria-label", expanded ? "Experience: collapse all roles" : "Experience: expand all roles");
+    button.setAttribute("aria-label", `${label}: ${expanded ? "collapse" : "expand"} all ${noun}`);
   }
 
   button.addEventListener("click", () => {
@@ -26,7 +29,10 @@
   entries.forEach((entry) => entry.addEventListener("toggle", syncButton));
   syncButton();
   heading.replaceChildren(button);
-})();
+}
+
+setupGroupToggle("#journey > h2", "career-timeline", "roles");
+setupGroupToggle("#education > h3", "degree-list", "degrees");
 
 (function () {
   var c = document.getElementById("data-canvas");

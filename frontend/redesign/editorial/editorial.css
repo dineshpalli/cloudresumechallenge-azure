@@ -541,7 +541,7 @@ details.eng-details > summary:focus-visible {
   border-top: 1px solid var(--rule);
 }
 
-.experience-toggle {
+.group-toggle {
   display: flex;
   align-items: center;
   gap: 0.22em;
@@ -553,13 +553,13 @@ details.eng-details > summary:focus-visible {
   cursor: pointer;
 }
 
-.experience-toggle::after {
+.group-toggle::after {
   content: "+";
   color: var(--copper);
   font-size: 0.55em;
 }
 
-.experience-toggle[aria-expanded="true"]::after {
+.group-toggle[aria-expanded="true"]::after {
   content: "\2212";
 }
 
