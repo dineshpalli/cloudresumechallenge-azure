@@ -319,11 +319,6 @@ img {
   object-fit: cover;
   object-position: center;
   display: block;
-  transition: opacity 0.3s ease;
-}
-
-#work-index.chapter .project:hover img {
-  opacity: 0.85;
 }
 
 #work-index.chapter .project .category {
