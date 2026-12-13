@@ -14,36 +14,24 @@
   <body>
     <a href="#main" class="skip-link">Skip to main content</a>
     <div id="top"></div>
-    <header class="site-header">
-      <div class="header-inner">
-        <nav aria-label="Primary">
-          <a href="#work-index">My work</a>
-          <a href="#journey">Experience</a>
-          <a href="#about">My story</a>
-          <a href="#contact">Contact</a>
-        </nav>
-      </div>
-    </header>
-
     <main id="main" tabindex="-1">
       <section class="hero">
         <div class="identity">
           <div class="byline">
-            <img src="../../images/DP_2023_crop.jpg" alt="" width="60" height="60" />
+            <div class="profile-container">
+              <div class="profile-ring" aria-hidden="true"></div>
+              <img src="../../images/DP_2023_crop.jpg" alt="" width="60" height="60" />
+            </div>
             <div class="byline-text">
               <strong>Data Engineer</strong>
               <span>Hamburg, Germany</span>
             </div>
           </div>
-          <h1>Dinesh <em>Palli</em></h1>
+          <h1>Dinesh <span>Palli</span></h1>
           <p class="lede">
-            I started out studying plants, then taught machines to recognise cells. Today I build data
-            pipelines for six German newspaper brands.
+            I started out studying plants, then taught machines to recognise cells. Today as a Data Engineer I
+            build pipelines for six German newspaper brands.
           </p>
-          <div class="actions">
-            <a href="#work-index" class="primary">Explore my work <span aria-hidden="true">↓</span></a>
-            <a href="#about" class="secondary">My story <span aria-hidden="true">↘</span></a>
-          </div>
         </div>
         <figure id="data-study" class="hero-figure">
           <div class="sculpture-stage">
@@ -237,35 +225,41 @@
         <div class="work-contributions">
           <details class="eng-details">
             <summary>Engineering details</summary>
-            <p>
-              I helped transform a GCP data platform from single- to multi-tenant, designing a seed-driven dbt
-              macro layer across 49+ models and onboarding three new brands end-to-end.
-            </p>
             <ul class="role-bullets">
               <li>
-                Owned end-to-end analytics pipeline: built 21 Airbyte data sources into BigQuery, including a
-                custom connector for the Apple App Store Connect API from scratch (JWT auth, async report
-                APIs). Used dbt for modelling/transformation, and Lightdash/Looker Studio for BI/reporting.
+                <strong>One platform for six newspapers.</strong> I replaced hard-coded publisher rules with
+                shared dbt macros and configuration tables across 49+ models. I used that setup to bring three
+                new brands onto the platform.
               </li>
               <li>
-                Leading contributor to Snowplow clickstream layer: modelled 17 of 40 event fact tables with
-                incremental partitioning and cost-bounded backfill windows, turning raw behavioural data into
-                analytics-ready models.
+                <strong>Data ingestion.</strong> I connected 21 sources to BigQuery through Airbyte and
+                scheduled daily loads with Airflow. I wrote a custom Apple App Store Connect connector that
+                requests reports and collects them when Apple finishes processing them.
               </li>
               <li>
-                211+ test dbt suite lifted article tracking coverage from ~1&nbsp;% to over 80&nbsp;%;
-                OpenTofu Cloud Monitoring module with 14 alert policies including 50/80/100&nbsp;% scan-quota
-                ladder routed to MS Teams; shipped 95 tickets and 73 merged PRs in 10 months as the team's
-                second-highest contributor.
+                <strong>Reader behaviour.</strong> I modelled 17 of 40 Snowplow event tables and limited how
+                much historical data each run reprocessed. I also added platform and engagement time to
+                feature reporting so product teams could compare usage across devices.
               </li>
               <li>
-                Operated and hardened autonomous coding-agent platform: fixed evaluation harness false-success
-                detection on truncated LLM runs, tuned concurrency, and acted as human reviewer completing
-                agent-generated changes for production.
+                <strong>Subscriptions.</strong> I modelled subscription pauses and shared access so analysts
+                could distinguish paying subscribers from people reading on someone else’s plan. I also
+                adjusted Google Play imports to pick up subscription reports that arrived late.
               </li>
               <li>
-                Translated Product/Marketing stakeholder requirements into actionable data models, KPIs and
-                dashboards influencing data-informed strategy and operations.
+                <strong>Data quality.</strong> I built a suite of 211+ dbt tests that helped raise article
+                tracking coverage from about 1% to over 80%. I added checks that flag missing historical
+                purchases after a full data refresh.
+              </li>
+              <li>
+                <strong>Cloud operations.</strong> I wrote an OpenTofu module with 14 Google Cloud alert
+                policies. The team gets early warnings in Microsoft Teams as BigQuery usage approaches its
+                daily limit.
+              </li>
+              <li>
+                <strong>Developer tools.</strong> I fixed bugs that marked interrupted AI coding runs as
+                successful. I also tuned how many runs could execute at once and reviewed generated changes
+                before release.
               </li>
             </ul>
           </details>
@@ -278,13 +272,13 @@
           <li class="timeline-entry">
             <details class="career-entry">
               <summary>
-                <span class="tl-date">Oct 2025 – Present</span>
+                <span class="tl-date">Oct 2025 — Present</span>
                 <span class="tl-org"
-                  ><span class="org-name">Neue Pressegesellschaft</span
+                  ><span class="org-name">Neue Pressegesellschaft mbH &amp; Co. KG</span
                   ><span class="tl-flag">Current role</span></span
                 >
                 <span class="tl-role">Data Engineer</span>
-                <span class="tl-location">Hamburg / Ulm / Stuttgart · Hybrid</span>
+                <span class="tl-location">Ulm / Stuttgart / Hybrid, Germany</span>
                 <img
                   class="work-thumb"
                   src="../orange/assets/work-illustrations/01-npg-thumb.png"
@@ -298,35 +292,37 @@
               <div class="tl-body">
                 <ul class="role-bullets">
                   <li>
-                    Core engineer of GCP data platform serving six newspaper brands. Drove transformation from
-                    single- to multi-tenant by designing a seed-driven dbt macro layer across 49+ models, then
-                    onboarded three new brands end-to-end.
+                    Core engineer of GCP data platform serving six newspaper brands. Drove their transformation
+                    from single- to multi-tenant by designing a seed-driven dbt macro layer across &gt;49
+                    models, then onboarded three new brands end-to-end.
                   </li>
                   <li>
-                    Owned end-to-end analytics pipeline: built 21 Airbyte data sources into BigQuery,
-                    including a custom connector for the Apple App Store Connect API from scratch (JWT auth,
-                    async report APIs). Used dbt for modelling/transformation, and Lightdash/Looker Studio for
-                    BI/reporting.
+                    Owned end-to-end analytics pipeline: built 21 Airbyte data sources into BigQuery, including
+                    custom connectors for Apple’s App Store Connect API from scratch (JWT auth, async report
+                    APIs). Leveraged dbt for data modelling, transformation, and Lightdash, Looker Studio for
+                    BI and reporting.
                   </li>
                   <li>
-                    Leading contributor to Snowplow clickstream layer: modelled 17 of 40 event fact tables
-                    with incremental partitioning and cost-bounded backfill windows, turning raw behavioural
-                    data into analytics-ready models.
+                    Leading contributor to the Snowplow clickstream analytics layer, modelled 17 of 40 event
+                    fact tables with incremental partitioning and cost-bounded backfill windows, turning raw
+                    behavioral data into analytics-ready models.
                   </li>
                   <li>
-                    211+ test dbt suite lifted article tracking coverage from ~1&nbsp;% to over 80&nbsp;%;
-                    OpenTofu Cloud Monitoring module with 14 alert policies including 50/80/100&nbsp;%
-                    scan-quota ladder routed to MS Teams; shipped 95 tickets and 73 merged PRs in 10 months as
-                    the team's second-highest contributor.
+                    Drove platform reliability, cost governance, and delivery: built a 211+ test dbt suite
+                    lifting article-level tracking coverage from ~1% to over 80%; authored a Cloud Monitoring
+                    module in OpenTofu with 14 alert policies including a scan-quota ladder (50/80/100%)
+                    routed to MS Teams; and shipped 95 tickets and 73 merged PRs in 10 months as the team’s
+                    second-highest contributor.
                   </li>
                   <li>
-                    Operated and hardened autonomous coding-agent platform: fixed evaluation harness
-                    false-success detection on truncated LLM runs, tuned concurrency, and acted as human
-                    reviewer completing agent-generated changes for production.
+                    Operated and hardened an autonomous coding-agent platform: fixed the evaluation harness
+                    (false-success detection on truncated LLM runs), tuned concurrency, and acted as human
+                    reviewer completing agent-generated changes to production.
                   </li>
                   <li>
-                    Translated Product/Marketing stakeholder requirements into actionable data models, KPIs
-                    and dashboards influencing data-informed strategy and operations.
+                    Translated complex requirements from cross-functional stakeholders (Product, Marketing)
+                    into actionable data models, KPIs, and dashboards, directly influencing data-informed
+                    strategy and operations.
                   </li>
                 </ul>
               </div>
@@ -992,9 +988,7 @@
           </div>
           <div class="about-col">
             <h3>Languages</h3>
-            <p class="lang-line">
-              English · Hindi · Telugu (native) · Italian B2 · German B2.1 (currently in B2.2 course)
-            </p>
+            <p class="lang-line">English · Hindi · Telugu (native) · Italian B2 · German B2</p>
           </div>
         </div>
 

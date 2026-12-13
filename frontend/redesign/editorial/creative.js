@@ -12,10 +12,10 @@
     mode = "noise",
     angle = 0,
     morphT = 1;
-  var mx = 0,
-    my = 0;
+  const pointer = { x: 0, y: 0, active: false, influence: 0 };
   var motion = matchMedia("(prefers-reduced-motion:reduce)"),
     rm = motion.matches;
+  pointer.influence = 0;
   motion.addEventListener("change", function () {
     rm = motion.matches;
     if (rm) snap();
@@ -162,6 +162,8 @@
     }
   }
   function resize() {
+    pointer.active = false;
+    pointer.influence = 0;
     var r = c.parentElement.getBoundingClientRect();
     W = r.width;
     H = r.height || W / 1.24;
@@ -188,11 +190,16 @@
       }
       if (morphT >= 1) snap();
     }
+    const target = pointer.active && !rm ? 1 : 0;
+    pointer.influence += (target - pointer.influence) * (1 - Math.exp(-elapsed / 115));
+    const radius = Math.min(90, W * 0.23);
+    const mx = ((pointer.x / W) * 2 - 1) * pointer.influence;
+    const my = ((pointer.y / H) * 2 - 1) * pointer.influence;
     var ta = 0.32 + 0.36 * sin(angle),
       coTA = cos(ta),
       siTA = sin(ta),
-      tX = 0.65 + 0.12 * sin(angle * 1.6) + my * 0.22,
-      tZ = -0.36 + mx * 0.22,
+      tX = 0.65 + 0.12 * sin(angle * 1.6) + my * 0.14,
+      tZ = -0.36 + mx * 0.14,
       coTX = cos(tX),
       siTX = sin(tX),
       coTZ = cos(tZ),
@@ -232,10 +239,26 @@
       if (d > 1) d = 1;
       var al = 0.3 + d * 0.7,
         r2 = prd[i] * sortBuf[o + 3] * Math.max(0.65, Math.min(W / 680, 1.4));
+      // Displace projected dots locally, leaving their 3D morph targets intact.
+      let sx = sortBuf[o],
+        sy = sortBuf[o + 1];
+      if (pointer.influence > 0.001) {
+        const dx = sx - pointer.x,
+          dy = sy - pointer.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < radius * radius) {
+          const distance = Math.sqrt(d2) || 1;
+          const falloff = 1 - distance / radius;
+          const push = falloff * falloff * radius * 0.38 * pointer.influence;
+          sx += (dx / distance) * push;
+          sy += (dy / distance) * push;
+          al = Math.min(1, al + falloff * 0.35 * pointer.influence);
+        }
+      }
       ctx.globalAlpha = al;
       ctx.fillStyle = colors[i];
       ctx.beginPath();
-      ctx.arc(sortBuf[o], sortBuf[o + 1], r2, 0, TAU);
+      ctx.arc(sx, sy, r2, 0, TAU);
       ctx.fill();
     }
     if (!painted) {
@@ -284,14 +307,18 @@
     });
   });
   c.addEventListener("pointermove", function (e) {
+    if (rm || e.pointerType === "touch") return;
     var r = c.getBoundingClientRect();
-    mx = ((e.clientX - r.left) / r.width) * 2 - 1;
-    my = ((e.clientY - r.top) / r.height) * 2 - 1;
+    pointer.x = e.clientX - r.left;
+    pointer.y = e.clientY - r.top;
+    pointer.active = true;
   });
-  c.addEventListener("pointerleave", function () {
-    mx = 0;
-    my = 0;
-  });
+  function releasePointer() {
+    pointer.active = false;
+  }
+  c.addEventListener("pointerleave", releasePointer);
+  c.addEventListener("pointercancel", releasePointer);
+  window.addEventListener("blur", releasePointer);
   new IntersectionObserver(function (e) {
     inView = e[0].isIntersecting;
     vis = inView && !document.hidden;

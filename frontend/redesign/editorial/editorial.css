@@ -15,9 +15,6 @@
   margin: 0;
   padding: 0;
 }
-html {
-  scroll-padding-top: 69px;
-}
 body {
   color: var(--pine);
   background: var(--paper);
@@ -56,70 +53,20 @@ img {
     scroll-behavior: smooth;
   }
 }
-@media (max-width: 760px) {
-  html {
-    scroll-padding-top: 55px;
-  }
-}
 #contact h2 em,
 .art-controls button[aria-pressed="true"] svg {
   color: var(--apricot);
 }
-.project-note,
-.eng-details p {
+.project-note {
   margin-block: 1rem;
 }
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  background: var(--pine);
-  border-bottom: 1px solid rgba(245, 240, 232, 0.12);
-}
-
-.header-inner {
-  padding: 0 var(--gutter);
-}
-
-.header-inner nav {
-  display: grid;
-  grid-template-columns: repeat(4, auto);
-  justify-content: space-between;
-}
-
-.header-inner nav a {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 68px;
-  color: var(--cream);
-  text-decoration: none;
-  font:
-    500 1rem/1 -apple-system,
-    Helvetica Neue,
-    Arial,
-    sans-serif;
-  letter-spacing: 0.01em;
-  transition: color 0.2s;
-}
-
-.header-inner nav a:hover {
-  color: var(--apricot);
-}
-
-.header-inner nav a:focus-visible {
-  outline: 1.5px solid var(--apricot);
-  outline-offset: -4px;
-  border-radius: 3px;
-}
-
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
   gap: clamp(2rem, 4vw, 4rem);
   align-items: center;
   min-height: clamp(530px, 44vw, 780px);
-  padding: 3rem var(--gutter) 2rem;
+  padding: 2rem var(--gutter);
   background: var(--pine);
 }
 
@@ -132,15 +79,46 @@ img {
 .byline {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 1.15rem;
 }
 
-.byline img {
+.profile-container {
+  --ring: #60a5fa;
+  position: relative;
+  flex: none;
+}
+
+.profile-container img {
   width: 60px;
   height: 60px;
   border-radius: 50%;
   object-fit: cover;
-  filter: grayscale(1);
+  box-shadow: 0 0 0 1.5px var(--ring);
+}
+
+.profile-ring {
+  position: absolute;
+  /* Match the slightly taller frame around the original inline portrait. */
+  inset: -5.25px -5px -7.25px;
+  border: 1px solid var(--ring);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: ringRotate 10s linear infinite;
+}
+
+@keyframes ringRotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-ring {
+    animation: none;
+  }
 }
 
 .byline-text {
@@ -178,8 +156,7 @@ img {
   white-space: nowrap;
 }
 
-.hero h1 em {
-  font-style: italic;
+.hero h1 span {
   color: var(--apricot);
 }
 
@@ -191,64 +168,6 @@ img {
     sans-serif;
   color: rgba(245, 240, 232, 0.83);
   max-width: 38ch;
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: clamp(1rem, 3vw, 1.75rem);
-  padding-top: 0.5rem;
-}
-
-.actions .primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 48px;
-  gap: 0.9rem;
-  padding: 0 1.35rem;
-  background: var(--cream);
-  color: var(--pine);
-  font:
-    500 0.9rem/1 -apple-system,
-    Helvetica Neue,
-    Arial,
-    sans-serif;
-  text-decoration: none;
-  border-radius: 4px;
-  transition: background 0.2s;
-}
-
-.actions .primary:hover {
-  background: var(--apricot);
-}
-
-.actions .primary:focus-visible {
-  outline: 2px solid var(--apricot);
-  outline-offset: 2px;
-}
-
-.actions .secondary {
-  color: var(--cream);
-  font:
-    400 0.9rem/1 -apple-system,
-    Helvetica Neue,
-    Arial,
-    sans-serif;
-  text-decoration: none;
-  border-bottom: 1px solid rgba(245, 240, 232, 0.3);
-  padding-bottom: 2px;
-  transition: border-color 0.2s;
-}
-
-.actions .secondary:hover {
-  border-color: var(--apricot);
-}
-
-.actions .secondary:focus-visible {
-  outline: 1.5px solid var(--apricot);
-  outline-offset: 3px;
-  border-radius: 2px;
 }
 
 .hero-figure {
@@ -327,11 +246,6 @@ img {
 }
 
 @media (max-width: 760px) {
-  .header-inner nav a {
-    height: 54px;
-    font-size: clamp(0.78rem, 3.5vw, 0.95rem);
-  }
-
   .hero {
     grid-template-columns: 1fr;
     min-height: auto;
@@ -586,6 +500,10 @@ span.flow-rule::before {
 
 .work-contributions {
   margin-top: 1.5rem;
+}
+
+.eng-details > .role-bullets {
+  margin-top: 1rem;
 }
 
 details.eng-details > summary {
@@ -950,8 +868,7 @@ dl.compact-list {
   background: var(--pine);
   color: var(--paper);
   text-align: center;
-  padding-top: clamp(4rem, 10vw, 7rem);
-  padding-bottom: clamp(4rem, 10vw, 7rem);
+  padding-block: clamp(2rem, 5vw, 3.5rem);
 }
 
 #contact.chapter h2 {
