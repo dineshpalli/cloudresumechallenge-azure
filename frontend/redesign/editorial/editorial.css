@@ -675,10 +675,15 @@ details.career-entry[open] .org-name::after {
   color: var(--copper);
 }
 
-img.work-thumb {
+.role-art {
   grid-area: thumb;
   width: 74px;
   height: 74px;
+}
+
+img.work-thumb {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   display: block;
 }
@@ -723,7 +728,7 @@ img.work-thumb {
     grid-template-columns: minmax(0, 1fr) 64px;
     padding: 1.1rem 0;
   }
-  img.work-thumb {
+  .role-art {
     width: 64px;
     height: 64px;
     align-self: start;

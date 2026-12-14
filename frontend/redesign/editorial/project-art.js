@@ -1,3 +1,17 @@
+// The same three illustrations appear uncropped in Experience. Share the
+// original SVG definitions, but give each instance independent motion.
+document.querySelectorAll(".role-art svg[data-source]").forEach((overlay) => {
+  const source = document.getElementById(overlay.dataset.source);
+  if (!source) return;
+  for (const layer of source.children) {
+    if (layer.localName !== "defs") overlay.append(layer.cloneNode(true));
+  }
+  const thumbnail = overlay.closest(".role-art").querySelector("img");
+  overlay.querySelectorAll("image").forEach((image) => {
+    image.setAttribute("href", thumbnail.getAttribute("src"));
+  });
+});
+
 // Track in the source artwork's coordinates, including its responsive crop.
 const projectMotion = matchMedia("(prefers-reduced-motion: no-preference)");
 document.querySelectorAll(".project-art").forEach((art) => {
