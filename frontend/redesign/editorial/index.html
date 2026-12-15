@@ -9,6 +9,9 @@
     />
     <title>Dinesh Palli — Data Engineer & Open-source Contributor</title>
     <meta name="theme-color" content="#102924" />
+    <link rel="preload" href="vendor/newsreader.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="vendor/public-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="vendor/sage.css" />
     <link rel="stylesheet" href="editorial.css" />
     <link rel="stylesheet" href="easter-eggs.css" />
     <link rel="stylesheet" href="project-art.css" />
@@ -32,8 +35,8 @@
           </div>
           <h1>Dinesh <span>Palli</span></h1>
           <p class="lede">
-            I started out studying plants, then taught machines to recognise cells. Today as a Data Engineer I
-            build pipelines for six German newspaper brands.
+            I started out studying plants, then taught machines to recognise cells.
+            Today, as a data engineer, I build pipelines for six German newspaper brands.
           </p>
           <div id="contact" class="contact-links">
             <a href="mailto:himself@dineshpalli.com" class="contact-link">himself@dineshpalli.com</a>
@@ -104,8 +107,9 @@
               <ellipse cx="200" cy="248" rx="45" ry="12" transform="rotate(60 200 248)" />
             </svg>
           </div>
-          <div class="art-controls" role="group" aria-label="Particle pattern">
-            <button type="button" data-shape="noise" aria-pressed="true">
+          <div class="art-controls" role="radiogroup" aria-label="Particle pattern">
+            <label>
+              <input class="sr-only" type="radio" name="pattern" value="noise" checked />
               <svg
                 aria-hidden="true"
                 width="18"
@@ -125,8 +129,9 @@
                 <circle cx="5" cy="8" r="1.2" />
               </svg>
               Noise
-            </button>
-            <button type="button" data-shape="structure" aria-pressed="false">
+            </label>
+            <label>
+              <input class="sr-only" type="radio" name="pattern" value="structure" />
               <svg
                 aria-hidden="true"
                 width="18"
@@ -146,8 +151,9 @@
                 <circle cx="15" cy="15" r="1.1" />
               </svg>
               Structure
-            </button>
-            <button type="button" data-shape="signal" aria-pressed="false">
+            </label>
+            <label>
+              <input class="sr-only" type="radio" name="pattern" value="signal" />
               <svg
                 aria-hidden="true"
                 width="18"
@@ -161,7 +167,7 @@
                 <path d="M1 9 Q3 4, 5 9 Q7 14, 9 9 Q11 4, 13 9 Q15 14, 17 9" />
               </svg>
               Signal
-            </button>
+            </label>
           </div>
         </figure>
       </section>
@@ -197,11 +203,12 @@
                 </g>
               </svg>
             </span>
-            <span class="category">Data engineering</span>
-            <h3>Newsroom analytics</h3>
+            <span class="category">Data engineering · Neue Pressegesellschaft</span>
+            <h3>One platform for six newspapers</h3>
             <p>
-              I built a layer of dbt macros so six newspapers could share reporting logic. Adding a new brand
-              meant configuring its models instead of rewriting them.
+              I moved each publisher’s reporting rules into configuration tables and wrote dbt macros
+              to read them. When I brought three more newspapers onto the platform, they could
+              share the same 49+ models.
             </p>
             <span class="project-link">Explore the platform ↓</span>
           </a>
@@ -246,8 +253,8 @@
             <span class="category">Open source</span>
             <h3>Squidpy</h3>
             <p>
-              I wrote three Python readers so biologists can bring spatial data from different imaging systems
-              into one analysis workflow.
+              I wrote three Python readers so biologists can analyse data from Visium, Vizgen
+              and NanoString in the same notebook.
             </p>
             <span class="project-link">View on GitHub ↗</span>
           </a>
@@ -282,8 +289,8 @@
             <span class="category">Research · IEEE 2025</span>
             <h3>SelfAdapt</h3>
             <p>
-              I co-authored a paper on helping models recognise cells in unfamiliar microscope images without
-              asking researchers to label new examples.
+              My co-authors and I taught a model to pick out cells in unfamiliar microscope
+              images without asking researchers to label them by hand.
             </p>
             <span class="project-link">Read the paper ↗</span>
           </a>
@@ -291,12 +298,29 @@
       </section>
 
       <section class="chapter" id="engineering">
-        <span class="category">Neue Pressegesellschaft</span>
-        <h2>Inside the data platform</h2>
-        <p>
-          Turning raw sources into KPIs people trust. ELT pipelines, event tracking and stakeholder data
-          models and KPIs/dashboards.
-        </p>
+        <div class="engineering-intro">
+          <div>
+            <h2>Inside the data platform</h2>
+            <p>
+              The product team uses our dashboards to understand what people read.
+              Early on, article tracking coverage was about 1%. I built a suite of 211+ dbt tests
+              that helped push it past 80%.
+            </p>
+          </div>
+          <figure class="coverage" hidden>
+            <figcaption>Article tracking coverage</figcaption>
+            <div class="coverage-value" aria-hidden="true">
+              <span class="qualifier"></span> <number-flow></number-flow>
+            </div>
+            <div class="coverage-strip" aria-hidden="true"></div>
+            <fieldset>
+              <legend class="sr-only">Compare coverage before and after the dbt checks</legend>
+              <label><input type="radio" name="coverage" value="before" /><span>Before</span></label>
+              <label><input type="radio" name="coverage" value="after" checked /><span>After</span></label>
+            </fieldset>
+            <output class="sr-only"></output>
+          </figure>
+        </div>
         <div role="group" class="platform-flow" aria-label="Simplified platform flow">
           <div class="flow-stages">
             <button type="button" class="flow-step egg">
@@ -369,22 +393,6 @@
               </span>
               <span class="flow-sub">dashboards</span>
             </button>
-          </div>
-          <p class="flow-caption">Simplified platform flow</p>
-        </div>
-
-        <div class="work-metrics">
-          <div class="metric">
-            <span class="metric-num">3</span>
-            <span class="metric-label">new brands onboarded</span>
-          </div>
-          <div class="metric">
-            <span class="metric-num">211+</span>
-            <span class="metric-label">dbt tests</span>
-          </div>
-          <div class="metric">
-            <span class="metric-num">&gt;80%</span>
-            <span class="metric-label">article tracking coverage</span>
           </div>
         </div>
 
@@ -1395,5 +1403,6 @@
     <script src="creative.js"></script>
     <script src="easter-eggs.js"></script>
     <script src="project-art.js"></script>
+    <script type="module" src="coverage.js"></script>
   </body>
 </html>

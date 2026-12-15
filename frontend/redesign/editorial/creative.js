@@ -27,6 +27,23 @@ function setupGroupToggle(headingSelector, groupId, noun) {
     syncButton();
   });
   entries.forEach((entry) => entry.addEventListener("toggle", syncButton));
+  // Follow the Radix accordion keyboard pattern while keeping native disclosures.
+  const summaries = entries.map((entry) => entry.querySelector("summary"));
+  group.addEventListener("keydown", (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented) return;
+    const index = summaries.indexOf(event.target);
+    if (index < 0) return;
+    const count = summaries.length;
+    const next = {
+      ArrowDown: (index + 1) % count,
+      ArrowUp: (index + count - 1) % count,
+      Home: 0,
+      End: count - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    summaries[next].focus();
+  });
   syncButton();
   heading.replaceChildren(button);
 }
@@ -40,12 +57,12 @@ setupGroupToggle("#education > h3", "degree-list", "degrees");
   var ctx = c.getContext("2d");
   if (!ctx) return;
   var hero = c.closest(".hero") || c.parentElement;
-  var btns = document.querySelectorAll("[data-shape]");
+  const controls = hero.querySelector(".art-controls");
   var dpr = Math.min(devicePixelRatio || 1, 2);
   var W,
     H,
     N,
-    mode = "noise",
+    mode = controls.querySelector("input:checked").value,
     angle = 0,
     morphT = 1;
   const pointer = { x: 0, y: 0, active: false, influence: 0 };
@@ -328,19 +345,11 @@ setupGroupToggle("#education > h3", "degree-list", "degrees");
       draw();
     } else raf = requestAnimationFrame(loop);
   }
-  btns.forEach(function (b) {
-    b.setAttribute("aria-pressed", b.getAttribute("data-shape") === "noise" ? "true" : "false");
-    b.addEventListener("click", function () {
-      var s = b.getAttribute("data-shape");
-      if (s === mode) return;
-      mode = s;
-      btns.forEach(function (x) {
-        x.setAttribute("aria-pressed", x === b ? "true" : "false");
-      });
-      setColors(mode);
-      setTarget(mode);
-      start();
-    });
+  controls.addEventListener("change", (event) => {
+    mode = event.target.value;
+    setColors(mode);
+    setTarget(mode);
+    start();
   });
   c.addEventListener("pointermove", function (e) {
     if (rm || e.pointerType === "touch") return;
