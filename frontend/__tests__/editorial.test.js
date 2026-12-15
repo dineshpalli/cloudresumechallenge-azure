@@ -64,3 +64,27 @@ test.each(['career-timeline', 'degree-list'])('%s supports keyboard navigation a
   expect(entries.every(entry => !entry.open)).toBe(true);
   expect(toggle).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('Tide renders all project and role illustrations even with reduced motion', () => {
+  const observe = jest.fn();
+  const originalObserver = window.IntersectionObserver;
+  const originalMedia = window.matchMedia;
+  window.IntersectionObserver = jest.fn(() => ({ observe }));
+  window.matchMedia = () => ({ matches: false, addEventListener: jest.fn() });
+  try {
+    jest.isolateModules(() => require('../redesign/editorial/tide-art'));
+    const projects = document.querySelectorAll('.project .tide-scene');
+    const roles = document.querySelectorAll('.role-art.tide-scene');
+    expect(projects).toHaveLength(3);
+    expect(roles).toHaveLength(17);
+    for (const art of [...projects, ...roles]) {
+      expect(art.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    }
+    expect(observe).toHaveBeenCalledTimes(3);
+    projects[1].dispatchEvent(new MouseEvent('pointermove', { clientX: 45, clientY: 30 }));
+    expect(projects[1].style.getPropertyValue('--dx')).toBe('');
+  } finally {
+    window.IntersectionObserver = originalObserver;
+    window.matchMedia = originalMedia;
+  }
+});

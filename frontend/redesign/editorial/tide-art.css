@@ -1,0 +1,289 @@
+/* Each SVG fills the existing artwork slot, including the optional tilt wrapper. */
+.project-art {
+  display: block;
+}
+.project-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.project .project-art {
+  aspect-ratio: 1.28;
+  overflow: hidden;
+}
+.tide-scene {
+  --state: paused;
+}
+.project .tide-scene.in-view,
+.career-entry summary:is(:hover, :focus-visible) .tide-scene {
+  --state: running;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tide-scene svg * {
+    animation-duration: var(--time, 3.8s);
+    animation-delay: var(--lag, 0s);
+    animation-play-state: var(--state);
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
+  /* Reset the artwork on exit instead of freezing a half-turned page or helix. */
+  .career-entry summary:not(:hover, :focus-visible) .tide-scene svg * {
+    animation-name: none;
+  }
+  .tide-scene .collect {
+    opacity: 0;
+    transition: opacity 0.32s ease;
+  }
+  .project:is(:hover, :focus-visible) .collect {
+    opacity: 1;
+  }
+  .tide-scene :is(.glimmer, .sample, .specimen, .blink, .arm, [class^="mini-"]) {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .tide-scene .glimmer {
+    animation-name: tidelight;
+    --time: 3.3s;
+  }
+  .tide-scene .float {
+    animation-name: drift-up;
+    --time: 5s;
+  }
+  .tide-scene .packet {
+    animation-name: data-run;
+    stroke-dasharray: 11 100;
+    --time: 3.6s;
+  }
+  .tide-scene :is(.front-layer, .base-layer, .sunrise, .arm) {
+    transition: translate 0.68s cubic-bezier(0.2, 1.5, 0.4, 1);
+  }
+  .project:is(:hover, :focus-visible) .front-layer {
+    translate: 0 -25px;
+  }
+  .project:is(:hover, :focus-visible) .base-layer {
+    translate: 0 12px;
+  }
+  .project:is(:hover, :focus-visible) .sunrise {
+    translate: 0 -9px;
+  }
+  .project:is(:hover, :focus-visible) .packet {
+    stroke-width: 6;
+  }
+  .tide-scene .sample {
+    animation-name: tidelight;
+    --time: 2.6s;
+  }
+  .tide-scene .blink {
+    animation-name: blink-eyes;
+    --time: 5.7s;
+  }
+  .tide-scene .arm {
+    animation-name: curl-arm;
+    transform-origin: top right;
+    --time: 4s;
+  }
+  .project:is(:hover, :focus-visible) .arm {
+    translate: 0 -7px;
+  }
+  .tide-scene :is(.pupils, .follow) {
+    transform: translate(var(--dx, 0px), var(--dy, 0px));
+    transition: transform 0.19s ease-out;
+  }
+  .tide-scene .specimen {
+    animation-name: cell-breathe;
+    --time: 5s;
+  }
+  .tide-scene .contour-run {
+    animation-name: segment-cell;
+    --time: 4s;
+    animation-timing-function: linear;
+  }
+  .tide-scene .mini-lift {
+    animation-name: drift-up;
+    --time: 1.75s;
+  }
+  .tide-scene .mini-sprout,
+  .tide-scene .mini-grow {
+    animation-name: stretch-up;
+    transform-origin: bottom;
+    --time: 1.6s;
+  }
+  .tide-scene .mini-steam {
+    animation-name: steam-up;
+    --time: 1.8s;
+  }
+  .tide-scene .mini-orbit {
+    animation-name: cell-spin;
+    animation-timing-function: linear;
+    --time: 6s;
+  }
+  .tide-scene .mini-scan {
+    animation-name: scan-slide;
+    --time: 2s;
+  }
+  .tide-scene .mini-turn {
+    animation-name: leaf-through;
+    transform-origin: left;
+    --time: 2s;
+  }
+  .tide-scene .mini-inspect {
+    animation-name: inspect;
+    --time: 2s;
+  }
+  .tide-scene .mini-twist {
+    animation-name: twist-dna;
+    --time: 2s;
+  }
+  .tide-scene .mini-swim {
+    animation-name: swim;
+    --time: 2s;
+  }
+  .tide-scene .mini-sway {
+    animation-name: sway;
+    transform-origin: bottom;
+    --time: 2s;
+  }
+  .tide-scene .mini-shine {
+    animation-name: lamp-light;
+    --time: 2s;
+  }
+  .tide-scene .mini-fly {
+    animation-name: fly;
+    --time: 2s;
+  }
+}
+@keyframes tidelight {
+  50% {
+    scale: 0.62;
+    opacity: 0.5;
+  }
+}
+@keyframes drift-up {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes data-run {
+  0% {
+    stroke-dashoffset: 11;
+  }
+  78%,
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes blink-eyes {
+  0%,
+  45%,
+  49%,
+  100% {
+    scale: 1;
+  }
+  47% {
+    scale: 1 0.06;
+  }
+}
+@keyframes curl-arm {
+  0%,
+  100% {
+    rotate: -4deg;
+  }
+  50% {
+    rotate: 6deg;
+  }
+}
+@keyframes cell-breathe {
+  50% {
+    scale: 0.96;
+  }
+}
+@keyframes segment-cell {
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+@keyframes stretch-up {
+  35% {
+    scale: 1 0.55;
+  }
+  72% {
+    scale: 1 1.08;
+  }
+}
+@keyframes steam-up {
+  0% {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    translate: 2px -9px;
+    opacity: 0;
+  }
+}
+@keyframes cell-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes scan-slide {
+  25% {
+    translate: 0 25px;
+  }
+  75% {
+    translate: 0 -20px;
+  }
+}
+@keyframes leaf-through {
+  50% {
+    scale: -1 1;
+  }
+}
+@keyframes inspect {
+  35% {
+    translate: 7px -5px;
+  }
+  70% {
+    translate: -3px 6px;
+  }
+}
+@keyframes twist-dna {
+  50% {
+    scale: -1 1;
+  }
+}
+@keyframes swim {
+  50% {
+    translate: 0 -8px;
+    rotate: 7deg;
+  }
+}
+@keyframes sway {
+  25% {
+    rotate: 9deg;
+  }
+  75% {
+    rotate: -9deg;
+  }
+}
+@keyframes lamp-light {
+  10%,
+  30% {
+    opacity: 0.15;
+  }
+  20%,
+  55% {
+    opacity: 1;
+  }
+}
+@keyframes fly {
+  30% {
+    translate: -5px 3px;
+  }
+  65% {
+    translate: 8px -6px;
+  }
+}
