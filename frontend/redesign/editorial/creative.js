@@ -183,35 +183,20 @@ setupGroupToggle("#education > h3", "degree-list", "degrees");
     } else morphT = 0;
   }
   function setColors(m) {
-    var red, green, blue;
+    const cyan = "#38b9f5", mint = "#7bfbe0", periwinkle = "#a0afff";
     for (var i = 0; i < N; i++) {
       var v = seededRandom(i),
         v2 = seededRandom(i + N);
       if (m === "noise") {
-        if (v < 0.5) {
-          var s = v * 2;
-          red = (184 + 67 * s) | 0;
-          green = (115 + 91 * s) | 0;
-          blue = (51 + 126 * s) | 0;
-        } else {
-          var s = (v - 0.5) * 2;
-          red = (251 + 4 * s) | 0;
-          green = (206 + 49 * s) | 0;
-          blue = (177 + 63 * s) | 0;
-        }
+        colors[i] = v < 0.45 ? cyan : v < 0.85 ? mint : periwinkle;
         prd[i] = 1.1 + v2 * 0.5;
       } else if (m === "structure") {
-        red = (140 + v * 80) | 0;
-        green = (165 + v * 70) | 0;
-        blue = (210 + v * 45) | 0;
+        colors[i] = v < 0.6 ? periwinkle : v < 0.92 ? cyan : mint;
         prd[i] = 1.2 + v2 * 0.4;
       } else {
-        red = (60 + v * 80) | 0;
-        green = (195 + v * 55) | 0;
-        blue = (140 + v * 80) | 0;
+        colors[i] = v < 0.7 ? mint : v < 0.93 ? cyan : periwinkle;
         prd[i] = 1.1 + v2 * 0.5;
       }
-      colors[i] = `rgb(${red}, ${green}, ${blue})`;
     }
   }
   function resize() {

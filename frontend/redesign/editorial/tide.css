@@ -1,0 +1,81 @@
+:root {
+  --pine: #0b1c31;
+  --cream: #f4faff;
+  --apricot: #79efda;
+  --paper: #f4f7f8;
+  --copper: #00695f;
+  --muted: #495e6d;
+  --wash: #e0e9ed;
+  --back: #081b30;
+  --aura: #09455a74;
+  --beam: #189989;
+  --rule: color-mix(in srgb, var(--pine) 18%, var(--paper));
+  --sage-7: var(--rule);
+  --sage-8: color-mix(in srgb, var(--pine) 28%, var(--paper));
+}
+:root .hero {
+  background: radial-gradient(
+      ellipse 32% 65% at 73% 49%,
+      var(--aura),
+      transparent
+    )
+    var(--back);
+}
+:root .profile-container {
+  --ring: var(--apricot);
+}
+:root .byline-text span,
+:root .art-controls label:not(:has(:checked), :hover) {
+  color: color-mix(in srgb, var(--cream) 78%, var(--back));
+}
+:root .lede {
+  color: color-mix(in srgb, var(--cream) 87%, var(--back));
+}
+:root .contact-link {
+  color: var(--cream);
+  text-decoration-color: color-mix(in srgb, var(--cream) 45%, transparent);
+}
+:root .contact-link:hover {
+  color: var(--apricot);
+  text-decoration-color: currentColor;
+}
+:root .contact-link:focus-visible {
+  outline-color: var(--apricot);
+}
+:root .project p,
+:root .engineering-intro p,
+:root .compact-item dd {
+  color: color-mix(in srgb, var(--pine) 81%, var(--paper));
+}
+:root #about.chapter {
+  background: var(--wash);
+}
+:root .chapter.closing {
+  background: var(--back);
+  color: var(--cream);
+}
+:root .project-note {
+  color: color-mix(in srgb, var(--cream) 74%, var(--back));
+}
+:root .motion-study .timeline::after {
+  background: linear-gradient(var(--beam), var(--copper));
+}
+:root .motion-study .reading::before {
+  background: var(--beam);
+}
+:root .wire path:not([stroke^="url"]) {
+  stroke: var(--copper);
+}
+:root .wire stop {
+  stop-color: var(--copper);
+}
+:root .wire stop:last-child {
+  stop-color: var(--beam);
+}
+@media (max-width: 760px) {
+  :root .hero {
+    background-position: bottom;
+    background-size: 100% 58%;
+    background-repeat: no-repeat;
+  }
+}
