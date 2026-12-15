@@ -40,7 +40,7 @@ a:hover{color:#7C260E}
 /* Left — personal intro */
 .personal-intro{min-width:0}
 .personal-lead{font-size:clamp(20px,1.5vw,22px);line-height:1.4;font-weight:700;color:#141715;margin-bottom:0.6rem}
-.personal-body{font-size:16px;line-height:1.6;color:#3F443E;margin-bottom:1rem}
+.personal-body{font-size:16px;line-height:1.6;color:#3F443E;margin-bottom:0.65rem}
 .intro-links{display:flex;flex-direction:row;flex-wrap:wrap;gap:0.5rem 1.5rem;margin-bottom:1rem}
 .intro-link{font-size:15px;font-weight:600;color:#A83818;text-decoration:underline;text-underline-offset:0.18em;text-decoration-thickness:1px;min-height:44px;display:inline-flex;align-items:center}
 .intro-link:hover{color:#7C260E}
@@ -218,4 +218,67 @@ a:hover{color:#7C260E}
 /* ── Reduced motion ── */
 @media(prefers-reduced-motion:reduce){
 *,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}
+}
+
+.hero-pitch {
+  display: grid;
+  margin-bottom: 0.9rem;
+  color: #141715;
+  font-size: clamp(1.05rem, 1.43vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* Each track reserves its longest line, including any mobile wrapping. */
+.pitch-track {
+  display: grid;
+  --step: 4s;
+  --offset: -0.5s;
+}
+
+.pitch-build {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 0.25em;
+  align-items: start;
+  margin-bottom: 0.18em;
+  color: #A83818;
+  font-weight: 750;
+  font-size: clamp(1.05rem, 5.15vw, 1.22em);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+
+.hero-pitch > .pitch-track {
+  margin: 0;
+}
+
+/* Start the slogans half a beat ahead to keep the two fades apart. */
+.pitch-build .pitch-track {
+  --step: 3s;
+  --offset: 0s;
+}
+
+.pitch-track > span {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+
+.pitch-track > span:first-child { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pitch-track > span {
+    animation: pitch-cycle calc(3 * var(--step)) ease-in-out var(--offset) infinite;
+  }
+  .pitch-track > span:nth-child(2) { animation-delay: calc(var(--offset) - 2 * var(--step)); }
+  .pitch-track > span:nth-child(3) { animation-delay: calc(var(--offset) - var(--step)); }
+}
+
+@keyframes pitch-cycle {
+  0%, 30% { opacity: 1; transform: none; }
+  31.7%, 96% { opacity: 0; transform: translateY(-0.28em); }
+  97.7% { opacity: 0; transform: translateY(0.28em); }
+  100% { opacity: 1; transform: none; }
 }
