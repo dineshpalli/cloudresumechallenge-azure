@@ -1404,5 +1404,17 @@
     <script src="easter-eggs.js"></script>
     <script src="project-art.js"></script>
     <script type="module" src="coverage.js"></script>
+    <script type="module">
+      const query = new URLSearchParams(location.search);
+      if (query.has("motion")) {
+        const sheet = document.createElement("link");
+        sheet.rel = "stylesheet";
+        sheet.href = "motion/preview.css";
+        document.head.append(sheet);
+        const preview = await import("./motion/preview.js");
+        preview.start();
+        if (query.get("motion") === "demo") await import("./motion/tour.js");
+      }
+    </script>
   </body>
 </html>
