@@ -30,9 +30,25 @@ test('pipeline buttons retain their label, description and accessible name', () 
   }
 });
 
-test('each pipeline and hobby animation responds independently and resets on exit or cancellation', () => {
+test('only language names animate, with each translation kept in its own script', () => {
+  const line = document.querySelector('.lang-line');
+  const names = [...line.querySelectorAll('.egg')];
+  expect(names.map(button => {
+    const native = button.querySelector('.egg-native');
+    return [button.getAttribute('aria-label'), native.lang, native.textContent];
+  })).toEqual([
+    ['Hindi', 'hi', 'हिन्दी'],
+    ['Telugu', 'te', 'తెలుగు'],
+    ['Italian', 'it', 'Italiano'],
+    ['German', 'de', 'Deutsch'],
+  ]);
+  names.forEach(button => button.remove());
+  expect(line).toHaveTextContent('English · · (native) · B2 · B2');
+});
+
+test('each pipeline, language and hobby animation responds independently and resets on exit or cancellation', () => {
   const eggs = document.querySelectorAll('.egg');
-  expect(eggs).toHaveLength(11);
+  expect(eggs).toHaveLength(15);
   for (const egg of eggs) {
     for (const exit of ['pointerleave', 'pointercancel']) {
       pointer(egg, 'pointerenter');

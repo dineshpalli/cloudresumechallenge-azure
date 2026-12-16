@@ -76,6 +76,31 @@
   transition: transform 320ms 130ms cubic-bezier(0.2, 1.5, 0.4, 1), opacity 150ms 130ms;
 }
 
+/* Reserve space for the wider name so the proficiency never moves. */
+.lang-line .egg {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.lang-line :is(.egg-word, .egg-native) {
+  grid-area: 1 / 1;
+}
+
+/* Keep joined scripts intact while the English letters fold away. */
+.egg-native {
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transform: translateY(0.35em);
+  transition: opacity 120ms, transform 180ms ease-in;
+}
+
+.egg:is(.hovered, .playing) .egg-native {
+  opacity: 1;
+  transform: none;
+  transition: opacity 180ms 140ms, transform 280ms 140ms cubic-bezier(0.2, 1, 0.4, 1);
+}
+
 /* A moving SVG group carries its children along just once. */
 :where(.egg svg *) {
   --motion: none;
