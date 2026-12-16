@@ -12,31 +12,21 @@
   aspect-ratio: 1.28;
   overflow: hidden;
 }
-.tide-scene {
-  --state: paused;
-}
-.project .tide-scene.in-view,
-.career-entry summary:is(:hover, :focus-visible) .tide-scene {
-  --state: running;
-}
 @media (prefers-reduced-motion: no-preference) {
   .tide-scene svg * {
     animation-duration: var(--time, 3.8s);
     animation-delay: var(--lag, 0s);
-    animation-play-state: var(--state);
     animation-iteration-count: infinite;
     animation-timing-function: ease-in-out;
   }
   /* Reset the artwork on exit instead of freezing a half-turned page or helix. */
+  .project:not(:focus-visible) .tide-scene:not(:hover, .tour-hover) svg *,
   .career-entry summary:not(:hover, :focus-visible) .tide-scene svg * {
     animation-name: none;
   }
   .tide-scene .collect {
     opacity: 0;
     transition: opacity 0.32s ease;
-  }
-  .project:is(:hover, :focus-visible) .collect {
-    opacity: 1;
   }
   .tide-scene :is(.glimmer, .sample, .specimen, .blink, .arm, [class^="mini-"]) {
     transform-box: fill-box;
@@ -58,14 +48,13 @@
   .tide-scene :is(.tier, .report, .arm) {
     transition: translate 0.65s cubic-bezier(0.22, 1.35, 0.4, 1);
   }
-  .project:is(:hover, :focus-visible) .report {
-    translate: 0 -16px;
-  }
-  .project:is(:hover, :focus-visible) .tier-0 {
-    translate: 0 15px;
-  }
-  .project:is(:hover, :focus-visible) .tier-2 {
-    translate: 0 -8px;
+  .project .tide-scene:is(:hover, .tour-hover),
+  .project:focus-visible .tide-scene {
+    & .collect { opacity: 1; }
+    & .report { translate: 0 -16px; }
+    & .tier-0 { translate: 0 15px; }
+    & .tier-2 { translate: 0 -8px; }
+    & .arm { translate: 0 -7px; }
   }
   .tide-scene .headline {
     animation-name: feed-refresh;
@@ -95,9 +84,6 @@
     animation-name: curl-arm;
     transform-origin: top right;
     --time: 4s;
-  }
-  .project:is(:hover, :focus-visible) .arm {
-    translate: 0 -7px;
   }
   .tide-scene :is(.pupils, .follow) {
     transform: translate(var(--dx, 0px), var(--dy, 0px));

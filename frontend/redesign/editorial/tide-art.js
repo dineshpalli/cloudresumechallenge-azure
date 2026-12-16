@@ -552,9 +552,6 @@ const miniatures = {
     trace("M55 54L62 43L68 48L78 29L70 31M78 29L81 38", mint, 3),
 };
 const motion = matchMedia("(prefers-reduced-motion: no-preference)");
-const inView = new IntersectionObserver((entries) => {
-  for (const entry of entries) entry.target.classList.toggle("in-view", entry.isIntersecting);
-});
 function track(art) {
   const svg = art.querySelector("svg");
   const pupils = svg.querySelector(".pupils");
@@ -591,8 +588,5 @@ for (const art of document.querySelectorAll(".project-art")) {
     : draw();
   art.innerHTML = `<svg aria-hidden="true" focusable="false" viewBox="0 0 ${role ? "100 100" : "480 375"}">${scene}</svg>`;
   art.classList.add("tide-scene");
-  if (!role) {
-    inView.observe(art);
-    track(art);
-  }
+  if (!role) track(art);
 }
