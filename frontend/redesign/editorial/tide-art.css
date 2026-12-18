@@ -85,17 +85,24 @@
     transform-origin: top right;
     --time: 4s;
   }
-  .tide-scene :is(.pupils, .follow) {
-    transform: translate(var(--dx, 0px), var(--dy, 0px));
-    transition: transform 0.19s ease-out;
+  /* Follow the pointer directly and ease only the return to centre. */
+  .tide-scene:not(:hover, .tour-hover) .pupils {
+    transition: transform 120ms ease-out;
+  }
+  /* The lens tracks directly. Keep the optional card tilt close behind it. */
+  .print-plane:has([data-art="lens-art"]:hover) {
+    transition-duration: 80ms;
+  }
+  .print-face:has([data-art="lens-art"]:hover) {
+    transition-duration: 150ms;
   }
   .tide-scene .specimen {
     animation-name: cell-breathe;
-    --time: 5s;
+    --time: 3.6s;
   }
   .tide-scene .contour-run {
     animation-name: segment-cell;
-    --time: 4s;
+    --time: 2.4s;
     animation-timing-function: linear;
   }
   .tide-scene .mini-sprout {

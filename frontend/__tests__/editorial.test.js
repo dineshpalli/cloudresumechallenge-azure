@@ -80,10 +80,42 @@ test('Tide renders all illustrations without starting animations on scroll', () 
       expect(art.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     }
     expect(window.IntersectionObserver).not.toHaveBeenCalled();
-    projects[1].dispatchEvent(new MouseEvent('pointermove', { clientX: 45, clientY: 30 }));
-    expect(projects[1].style.getPropertyValue('--dx')).toBe('');
+    for (const project of projects) {
+      project.dispatchEvent(new MouseEvent('pointermove', { clientX: 45, clientY: 30 }));
+      expect(project.querySelector('.pupils[transform], .follow[transform]')).toBeNull();
+    }
   } finally {
     window.IntersectionObserver = originalObserver;
     window.matchMedia = originalMedia;
+  }
+});
+
+test('SelfAdapt moves the lens and clip together and clears both on exit', () => {
+  const originalMedia = window.matchMedia;
+  const originalPoint = window.DOMPoint;
+  const media = { matches: true, addEventListener: jest.fn() };
+  window.matchMedia = () => media;
+  // jsdom has no SVG geometry APIs. Treat screen coordinates as SVG coordinates.
+  window.DOMPoint = jest.fn((x, y) => ({ matrixTransform: () => ({ x, y }) }));
+  try {
+    jest.isolateModules(() => require('../redesign/editorial/tide-art'));
+    const art = document.querySelector('[data-art="lens-art"]');
+    const parts = art.querySelectorAll('.follow');
+    expect(parts).toHaveLength(2);
+    art.querySelector('svg').getScreenCTM = () => ({ inverse: () => ({}) });
+    for (const exit of ['pointerleave', 'pointercancel']) {
+      for (const x of [326, 126]) {
+        art.dispatchEvent(new MouseEvent('pointermove', { clientX: x, clientY: 183 }));
+        for (const part of parts) {
+          expect(part).toHaveAttribute('transform', `translate(${x > 226 ? 37 : -37} 0)`);
+        }
+      }
+      art.dispatchEvent(new Event(exit));
+      for (const part of parts) expect(part).not.toHaveAttribute('transform');
+    }
+  } finally {
+    window.matchMedia = originalMedia;
+    if (originalPoint) window.DOMPoint = originalPoint;
+    else delete window.DOMPoint;
   }
 });

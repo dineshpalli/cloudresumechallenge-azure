@@ -555,22 +555,23 @@ const motion = matchMedia("(prefers-reduced-motion: no-preference)");
 function track(art) {
   const svg = art.querySelector("svg");
   const pupils = svg.querySelector(".pupils");
-  const lens = svg.querySelectorAll(".follow");
-  if (!pupils && !lens.length) return;
+  const targets = pupils ? [pupils] : svg.querySelectorAll(".follow");
+  if (!targets.length) return;
+  const frame = pupils?.closest(".float") || svg;
   function reset() {
-    art.style.removeProperty("--dx");
-    art.style.removeProperty("--dy");
+    for (const target of targets) target.removeAttribute("transform");
   }
   art.addEventListener("pointermove", (e) => {
     if (!motion.matches || e.pointerType === "touch") return;
-    const matrix = (pupils?.closest(".float") || svg).getScreenCTM();
+    const matrix = frame.getScreenCTM();
     if (!matrix) return;
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix.inverse());
     const dx = p.x - (pupils ? 240 : 226),
       dy = p.y - (pupils ? 177 : 183);
     const k = pupils ? 9 / Math.max(30, Math.hypot(dx, dy)) : 0.37;
-    art.style.setProperty("--dx", dx * k + "px");
-    art.style.setProperty("--dy", dy * k + "px");
+    // Move the lens rim and clip together without restyling the entire SVG.
+    const offset = `translate(${dx * k} ${dy * k})`;
+    for (const target of targets) target.setAttribute("transform", offset);
   });
   art.addEventListener("pointerleave", reset);
   art.addEventListener("pointercancel", reset);
