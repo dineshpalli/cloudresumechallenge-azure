@@ -254,6 +254,45 @@ test('a visit increments once per tab and rolls the entire changing suffix', asy
   }
 });
 
+test.each(['noise', 'structure', 'signal'])('a widescreen burst reaches the %s dots from the corner', mode => {
+  const { matchMedia, IntersectionObserver, ResizeObserver, innerWidth, innerHeight } = window;
+  Object.assign(window, { innerWidth: 2505, innerHeight: 1393 });
+  window.IntersectionObserver = window.ResizeObserver = jest.fn(() => ({ observe() {} }));
+  window.matchMedia = () => ({ matches: false, addEventListener() {} });
+  document.querySelector('.hero-pitch').remove();
+  document.querySelector(`input[value="${mode}"]`).checked = true;
+  const dots = document.querySelector('#data-canvas');
+  dots.getBoundingClientRect = dots.parentElement.getBoundingClientRect = () =>
+    ({ left: 1315, top: 48, width: 602, height: 490 });
+  const canvas = jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    setTransform() {}, arc() {}, scale() {}, translate() {}, clearRect() {}, save() {}, restore() {},
+    rotate() {}, beginPath() {}, moveTo() {}, quadraticCurveTo() {}, fill() {}, fillRect() {}
+  });
+  jest.useFakeTimers();
+  let seed = 123;
+  const random = jest.spyOn(Math, 'random').mockImplementation(() => (seed = seed * 16807 % 2147483647) / 2147483647);
+  try {
+    jest.isolateModules(() => {
+      require('../redesign/editorial/creative');
+      require('../redesign/editorial/motion/visits');
+    });
+    const pill = document.querySelector('.visit-count');
+    pill.getBoundingClientRect = () => ({ left: 2364, top: 10, width: 131, height: 36 });
+    const hits = new Set();
+    dots.addEventListener('confetti-frame', ({ detail }) => {
+      for (const piece of detail.particles) if (piece.density > 0) hits.add(piece);
+    });
+    pill.click();
+    jest.advanceTimersByTime(1400);
+    expect(hits.size).toBeGreaterThan(30);
+  } finally {
+    random.mockRestore();
+    jest.useRealTimers();
+    canvas.mockRestore();
+    Object.assign(window, { matchMedia, IntersectionObserver, ResizeObserver, innerWidth, innerHeight });
+  }
+});
+
 test('confetti slows in dense dots, drifts with their motion and accelerates on exit', () => {
   const { matchMedia, IntersectionObserver, requestAnimationFrame, innerWidth, innerHeight } = window;
   const ctx = {
