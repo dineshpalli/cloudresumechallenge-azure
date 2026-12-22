@@ -1,0 +1,221 @@
+/* Local styles for the registry components. The illustrations retain their
+   intrinsic aspect ratios and their separate, existing SVG animations. */
+.motion-slot { display: contents; }
+.motion-study .name-reveal { min-width: 0; }
+
+.motion-dock {
+  width: 12.5rem;
+  height: 44px;
+  justify-content: flex-start;
+  align-items: flex-end;
+}
+.motion-dock > div {
+  display: flex;
+  gap: 0.25rem;
+  align-items: flex-end;
+  justify-content: center;
+}
+.motion-dock > div > div {
+  display: grid;
+  place-items: center;
+  position: relative;
+  padding: 0 !important;
+}
+.motion-dock > div > div > div,
+.motion-dock .contact-icon { width: 100%; height: 100%; }
+/* The mail icon folds in place instead of magnifying with the dock. */
+.motion-dock > div > div:has(.mail-icon) {
+  max-width: 44px;
+  max-height: 44px;
+}
+.motion-dock svg:not(.mail-paper) { width: 55%; height: 55%; }
+.motion-dock a:not(.mail-icon):focus-visible svg { transform: scale(1.25); }
+
+.print-mount {
+  grid-row: 1 / span 4;
+  align-self: center;
+  min-width: 0;
+}
+.print-plane {
+  transition: transform 200ms ease-out;
+}
+.print-face {
+  position: relative;
+  transition: transform 300ms ease-out, box-shadow 300ms ease-out;
+}
+.print-plane:hover .print-face,
+.project:focus-visible .print-face {
+  box-shadow: 0 16px 27px -15px rgba(41,32,14,0.42), 0 3px 6px -4px rgba(41,32,14,0.24);
+}
+.print-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(125deg, #fff5dc44, transparent 40%);
+  opacity: 0;
+  transition: opacity 300ms;
+}
+.print-plane:hover .print-face::after { opacity: 1; }
+@media (hover: none) {
+  .print-plane:not(:has(.tour-hover)), .print-face:not(:has(.tour-hover)) { transform: none !important; }
+}
+
+/* Copper and pine filaments travel between the existing five labels. */
+.motion-study .flow-step {
+  flex: 0 0 clamp(7rem, 11vw, 10rem);
+  cursor: pointer;
+}
+.motion-study .flow-rule {
+  background: none;
+  flex: 1;
+  height: 42px;
+}
+.motion-study .flow-rule::before { display: none; }
+.wire {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  pointer-events: none;
+}
+.wire svg { position: absolute; inset: 0; }
+.wire-curve {
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+@media (hover: hover) {
+  .flow-rule:hover .wire-curve { opacity: 1; }
+}
+.flow-rule:active .wire-curve,
+.flow-step:is(.hovered, .playing, :focus-visible) + .flow-rule .wire-curve,
+.flow-rule:has(+ .flow-step:is(.hovered, .playing, :focus-visible)) .wire-curve {
+  opacity: 1;
+}
+.wire::before, .wire::after, .wire i {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  z-index: 1;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--copper);
+  box-shadow: 0 0 0 2px var(--paper);
+  transform: translate(-50%,-50%);
+}
+.wire i { visibility: hidden; }
+.wire i + i, .wire::after { left: calc(100% - 3px); }
+.motion-study .flow-step:is(.hovered, .playing) + .flow-rule .wire::before {
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--copper);
+}
+@media (max-width: 860px) and (min-width: 651px) {
+  .motion-study .flow-step { flex-basis: 5.75rem; }
+  .motion-study .flow-sub { font-size: 0.78rem; }
+}
+@media (max-width: 650px) {
+  .motion-study .flow-rule {
+    width: 40px;
+    height: 40px;
+    margin-left: 0.25rem;
+  }
+  /* Rotate only after layout so the SVG endpoints stay in local coordinates. */
+  .wire svg { transform: rotate(90deg); }
+  .wire::before { left: 50%; top: 3px; }
+  .wire::after { left: 50%; top: calc(100% - 3px); }
+}
+
+.motion-study .timeline::after {
+  content: "";
+  position: absolute;
+  width: 2px;
+  top: 0;
+  left: -0.5px;
+  height: 100%;
+  transform-origin: top;
+  transform: scaleY(var(--read, 0));
+  background: linear-gradient(#ce9975, var(--copper) 85%, #f47e3f);
+  pointer-events: none;
+}
+.motion-study .timeline-entry::before {
+  z-index: 1;
+  box-shadow: 0 0 0 3px var(--paper);
+  transition: background 250ms, box-shadow 250ms;
+}
+.motion-study .passed::before { background: var(--copper); }
+.motion-study .reading::before {
+  background: #e37437;
+  box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--copper);
+}
+.motion-study .reading .tl-date { color: var(--copper); font-weight: 600; }
+
+/* Only the opt-in walkthrough creates these controls. */
+.motion-tour {
+  position: fixed;
+  z-index: 20;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 5px 12px 5px 5px;
+  color: var(--cream);
+  background: #102924;
+  border: 1px solid #ffffff50;
+  border-radius: 2rem;
+  box-shadow: 0 6px 25px #0f201d26;
+  font: 500 0.875rem/1.2 var(--sans);
+  white-space: nowrap;
+}
+.motion-tour button {
+  background: none;
+  color: inherit;
+  width: 40px;
+  height: 40px;
+  font-size: 1.6rem;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.motion-tour button:not(.play):hover { background: #ffffff19; }
+.motion-tour .play:hover { background: var(--cream); }
+.motion-tour .play:focus-visible { outline-color: var(--cream); }
+.motion-tour .play {
+  background: var(--apricot);
+  color: var(--pine);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.motion-tour span { min-width: 13rem; white-space: pre; padding-left: 1rem; }
+.motion-tour a {
+  color: var(--apricot);
+  border-left: 1px solid #ffffff50;
+  padding: 0.25rem 0.4rem 0.25rem 1rem;
+  margin-left: 0.4rem;
+  text-decoration: none;
+}
+.tour-pointer {
+  position: fixed;
+  inset: -8px auto auto -8px;
+  z-index: 19;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff7;
+  border: 2px solid #fffc;
+  box-shadow: 0 1px 5px #0006;
+  pointer-events: none;
+}
+.project-art.tour-hover svg { opacity: 1; visibility: visible; --play: running; }
+@media (max-width: 480px) {
+  .motion-tour { font-size: 0.75rem; padding-right: 5px; }
+  .motion-tour span { min-width: 10rem; padding-left: 0.5rem; }
+  .motion-tour button { width: 34px; height: 34px; }
+  .motion-tour a { margin-left: 0; padding-inline: 0.5rem; }
+}
+@media (max-width: 355px) {
+  .motion-tour span { min-width: 9.5rem; }
+  .motion-tour a { width: 32px; overflow: hidden; font-size: 0; }
+  .motion-tour a::after { content: "×"; font-size: 1.25rem; }
+}

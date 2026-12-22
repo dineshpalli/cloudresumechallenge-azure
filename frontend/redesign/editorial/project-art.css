@@ -1,0 +1,137 @@
+/* The JPGs are 960px square. The existing 1.28 crop shows rows 105–855. */
+.project-art {
+  position: relative;
+  display: block;
+}
+
+.project-art svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-art svg {
+    transition: opacity 180ms, visibility 180ms;
+  }
+
+  .project:focus-visible .project-art svg,
+  .career-entry summary:is(:hover, :focus-visible) .role-art svg,
+  .project-art:hover svg {
+    opacity: 1;
+    visibility: visible;
+    --play: running;
+  }
+
+  .project-art :is(.animate, .roller, .press-streams path, .press-headlines path,
+                   .squid-bars rect, .squid-plot circle, .squid-donut, .cell-edge, .lens-glint) {
+    animation: var(--motion) var(--period, 2.4s) var(--curve, ease-in-out) var(--delay, 0s) infinite both;
+    animation-play-state: var(--play, paused);
+  }
+}
+
+/* Each print run travels down the existing ribbon to its pair of papers. */
+.roller {
+  transform-origin: 265px 414px;
+  --motion: print-turn;
+  --period: 3.2s;
+  --curve: linear;
+}
+
+@keyframes print-turn {
+  to { transform: rotate(360deg); }
+}
+
+.press-streams, .press-headlines {
+  --period: 2.4s;
+}
+.press-streams {
+  stroke-dasharray: 17 110;
+  --motion: ink-run;
+}
+.press-headlines { --motion: ink-arrives; }
+:is(.press-streams, .press-headlines) path:nth-child(2) { --delay: 0.28s; }
+:is(.press-streams, .press-headlines) path:nth-child(3) { --delay: 0.56s; }
+
+@keyframes ink-run {
+  0% { stroke-dashoffset: 18; opacity: 0; }
+  8%, 35% { opacity: 0.95; }
+  48%, 100% { stroke-dashoffset: -101; opacity: 0; }
+}
+@keyframes ink-arrives {
+  0%, 37%, 67%, 100% { opacity: 0; }
+  46%, 54% { opacity: 0.9; }
+}
+
+/* Squidpy reads the pointer while its three plots update. */
+[data-gaze] {
+  transition: transform 110ms ease-out;
+}
+.squid-bars rect, .squid-plot circle {
+  transform-box: fill-box;
+  --period: 2.1s;
+}
+.squid-bars rect {
+  transform-origin: bottom;
+  --motion: plot-height;
+}
+.squid-plot circle {
+  transform-origin: center;
+  --motion: plot-point;
+}
+.squid-bars rect:nth-child(2), .squid-plot circle:nth-child(2) { --delay: 0.18s; }
+.squid-bars rect:nth-child(3), .squid-plot circle:nth-child(3) { --delay: 0.36s; }
+.squid-plot circle:nth-child(4) { --delay: 0.54s; }
+.squid-plot circle:nth-child(5) { --delay: 0.72s; }
+.squid-donut {
+  transform-origin: 466px 782px;
+  --motion: plot-turn;
+  --period: 4.2s;
+}
+@keyframes plot-height {
+  0%, 100% { transform: scaleY(1); }
+  42% { transform: scaleY(0.35); }
+  75% { transform: scaleY(0.9); }
+}
+@keyframes plot-point {
+  0% { transform: scale(1); opacity: 1; }
+  40%, 100% { transform: scale(2.2); opacity: 0; }
+}
+@keyframes plot-turn {
+  0%, 12% { transform: rotate(0deg); }
+  42%, 56% { transform: rotate(135deg); }
+  90%, 100% { transform: rotate(360deg); }
+}
+
+/* The glass stays fixed. Only the original artwork inside it magnifies. */
+[data-lens] {
+  transform-origin: 346px 580px;
+  transition: transform 240ms ease-out;
+}
+.project:focus-visible [data-lens], .project-art:hover [data-lens],
+.career-entry summary:is(:hover, :focus-visible) [data-lens] {
+  transform: translate(var(--pan-x, 0px), var(--pan-y, 0px)) scale(1.28);
+}
+.cell-edge {
+  stroke-dasharray: 100;
+  --motion: trace-cell;
+  --period: 3s;
+}
+.lens-glint {
+  --motion: sweep-glass;
+  --period: 3s;
+}
+@keyframes trace-cell {
+  0%, 8% { stroke-dashoffset: 100; opacity: 0; }
+  15%, 62% { opacity: 1; }
+  56%, 100% { stroke-dashoffset: 0; }
+  82%, 100% { opacity: 0; }
+}
+@keyframes sweep-glass {
+  0%, 45% { transform: translateX(60px); }
+  85%, 100% { transform: translateX(640px); }
+}

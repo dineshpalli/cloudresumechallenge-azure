@@ -1,0 +1,432 @@
+/* Each SVG fills the existing artwork slot, including the optional tilt wrapper. */
+.project-art {
+  display: block;
+}
+.project-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.project .project-art {
+  aspect-ratio: 1.28;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tide-scene svg * {
+    animation-duration: var(--time, 3.8s);
+    animation-delay: var(--lag, 0s);
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
+  /* Reset the artwork on exit instead of freezing a half-turned page or helix. */
+  .project:not(:focus-visible) .tide-scene:not(:hover, .tour-hover) svg *,
+  .career-entry summary:not(:hover, :focus-visible) .tide-scene svg * {
+    animation-name: none;
+  }
+  .tide-scene .collect {
+    opacity: 0;
+    transition: opacity 0.32s ease;
+  }
+  .tide-scene :is(.glimmer, .sample, .specimen, .blink, .arm, [class^="mini-"]) {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .tide-scene .glimmer {
+    animation-name: tidelight;
+    --time: 3.3s;
+  }
+  .tide-scene .float {
+    animation-name: drift-up;
+    --time: 5s;
+  }
+  .tide-scene .packet {
+    animation-name: data-run;
+    stroke-dasharray: 11 100;
+    --time: 3.6s;
+  }
+  .tide-scene :is(.tier, .report, .arm) {
+    transition: translate 0.65s cubic-bezier(0.22, 1.35, 0.4, 1);
+  }
+  .project .tide-scene:is(:hover, .tour-hover),
+  .project:focus-visible .tide-scene {
+    & .collect { opacity: 1; }
+    & .report { translate: 0 -16px; }
+    & .tier-0 { translate: 0 15px; }
+    & .tier-2 { translate: 0 -8px; }
+    & .arm { translate: 0 -7px; }
+  }
+  .tide-scene .headline {
+    animation-name: feed-refresh;
+    transform-box: fill-box;
+    transform-origin: left;
+    --time: 3.6s;
+  }
+  .tide-scene .donut-slice {
+    animation-name: update-slice;
+    --time: 3s;
+  }
+  .tide-scene .tide-bar {
+    animation-name: stretch-up;
+    transform-box: fill-box;
+    transform-origin: bottom;
+    --time: 2.6s;
+  }
+  .tide-scene .sample {
+    animation-name: tidelight;
+    --time: 2.6s;
+  }
+  .tide-scene .blink {
+    animation-name: blink-eyes;
+    --time: 5.7s;
+  }
+  .tide-scene .arm {
+    animation-name: curl-arm;
+    transform-origin: top right;
+    --time: 4s;
+  }
+  /* Follow the pointer directly and ease only the return to centre. */
+  .tide-scene:not(:hover, .tour-hover) .pupils {
+    transition: transform 120ms ease-out;
+  }
+  /* The lens tracks directly. Keep the optional card tilt close behind it. */
+  .print-plane:has([data-art="lens-art"]:hover) {
+    transition-duration: 80ms;
+  }
+  .print-face:has([data-art="lens-art"]:hover) {
+    transition-duration: 150ms;
+  }
+  .tide-scene .specimen {
+    animation-name: cell-breathe;
+    --time: 3.6s;
+  }
+  .tide-scene .contour-run {
+    animation-name: segment-cell;
+    --time: 2.4s;
+    animation-timing-function: linear;
+  }
+  .tide-scene .mini-sprout {
+    animation-name: stretch-up;
+    transform-origin: bottom;
+    --time: 2.6s;
+  }
+  .tide-scene .mini-scan {
+    animation-name: scan-slide;
+    --time: 2.6s;
+  }
+  .tide-scene .mini-inspect {
+    animation-name: inspect;
+    --time: 2.6s;
+  }
+  .tide-scene .mini-swim {
+    animation-name: swim;
+    --time: 2.5s;
+  }
+  .tide-scene .mini-pointer {
+    animation-name: point-at-image;
+    transform-origin: bottom left;
+    --time: 2.8s;
+  }
+  .tide-scene .mini-wings {
+    animation-name: wingbeat;
+    transform-origin: bottom;
+    --time: 0.23s;
+  }
+  .tide-scene .mini-bee {
+    animation-name: swim;
+    --time: 2.8s;
+  }
+  .tide-scene .mini-insect {
+    animation-name: inspect;
+    --time: 2s;
+  }
+  .tide-scene .mini-reply {
+    animation-name: reply;
+    transform-origin: bottom right;
+    --time: 2.7s;
+  }
+  .tide-scene .trace,
+  .tide-scene .protection {
+    stroke-dasharray: 100;
+    animation-name: trace-path;
+    --time: 3s;
+  }
+  .tide-scene .protection {
+    animation-name: shield-outline;
+  }
+  .tide-scene .mini-deflect {
+    animation-name: deflect;
+    --time: 3s;
+  }
+  .tide-scene .cluster {
+    animation-name: cluster;
+    --time: 3s;
+  }
+  .tide-scene .ping {
+    animation-name: ping;
+    transform-box: fill-box;
+    transform-origin: center;
+    --time: 2.4s;
+  }
+  .tide-scene .broadcast {
+    animation-name: broadcast;
+    --time: 1.9s;
+  }
+  .tide-scene .mini-jug {
+    animation-name: pour;
+    transform-origin: left center;
+    --time: 3.2s;
+  }
+  .tide-scene .milk-stream {
+    stroke-dasharray: 100;
+    animation-name: milk-flow;
+    --time: 3.2s;
+  }
+  .tide-scene .mini-rosetta {
+    transform-origin: center top;
+    animation-name: foam;
+    --time: 3.2s;
+  }
+}
+@keyframes tidelight {
+  50% {
+    scale: 0.62;
+    opacity: 0.5;
+  }
+}
+@keyframes drift-up {
+  50% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes data-run {
+  0% {
+    stroke-dashoffset: 11;
+  }
+  78%,
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes blink-eyes {
+  0%,
+  45%,
+  49%,
+  100% {
+    scale: 1;
+  }
+  47% {
+    scale: 1 0.06;
+  }
+}
+@keyframes curl-arm {
+  0%,
+  100% {
+    rotate: -4deg;
+  }
+  50% {
+    rotate: 6deg;
+  }
+}
+@keyframes cell-breathe {
+  50% {
+    scale: 0.96;
+  }
+}
+@keyframes segment-cell {
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+@keyframes stretch-up {
+  35% {
+    scale: 1 0.55;
+  }
+  72% {
+    scale: 1 1.08;
+  }
+}
+@keyframes scan-slide {
+  25% {
+    translate: 0 25px;
+  }
+  75% {
+    translate: 0 -20px;
+  }
+}
+@keyframes inspect {
+  35% {
+    translate: 7px -5px;
+  }
+  70% {
+    translate: -3px 6px;
+  }
+}
+@keyframes swim {
+  50% {
+    translate: 0 -8px;
+    rotate: 7deg;
+  }
+}
+@keyframes update-slice {
+  50% {
+    stroke-dasharray: 19 81;
+  }
+}
+@keyframes feed-refresh {
+  0%,
+  100% {
+    scale: 1;
+  }
+  55% {
+    scale: 0.4 1;
+  }
+}
+@keyframes trace-path {
+  0%,
+  100% {
+    stroke-dashoffset: 100;
+  }
+  46%,
+  85% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes shield-outline {
+  0%,
+  24%,
+  100% {
+    stroke-dashoffset: 100;
+  }
+  65%,
+  90% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes deflect {
+  0%,
+  100% {
+    translate: 5px -5px;
+  }
+  60% {
+    translate: -4px 4px;
+  }
+  78% {
+    translate: 7px -6px;
+  }
+}
+@keyframes point-at-image {
+  30% {
+    rotate: -37deg;
+  }
+  60%,
+  78% {
+    rotate: 4deg;
+  }
+}
+@keyframes wingbeat {
+  50% {
+    scale: 1 0.38;
+  }
+}
+@keyframes reply {
+  0%,
+  100% {
+    scale: 0.75;
+    opacity: 0.5;
+  }
+  40% {
+    scale: 1.06;
+    opacity: 1;
+  }
+  55%,
+  88% {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@keyframes cluster {
+  0%,
+  100% {
+    translate: 0 10px;
+  }
+  55%,
+  75% {
+    translate: 0 -2px;
+  }
+}
+@keyframes ping {
+  0% {
+    scale: 0.3;
+    opacity: 1;
+  }
+  70%,
+  100% {
+    scale: 1.9;
+    opacity: 0;
+  }
+}
+@keyframes broadcast {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  45%,
+  65% {
+    opacity: 1;
+  }
+}
+@keyframes pour {
+  0%,
+  100% {
+    rotate: 26deg;
+    translate: 3px -4px;
+  }
+  20%,
+  64% {
+    rotate: -6deg;
+    translate: 0 0;
+  }
+}
+@keyframes milk-flow {
+  0%,
+  13% {
+    stroke-dashoffset: 100;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  27%,
+  59% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  72%,
+  100% {
+    stroke-dashoffset: -100;
+    opacity: 0;
+  }
+}
+@keyframes foam {
+  0%,
+  22%,
+  100% {
+    scale: 0.12;
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+  65%,
+  90% {
+    scale: 1;
+    opacity: 1;
+  }
+}
+/* Keep the colored routes legible when no packet is traveling. */
+@media (prefers-reduced-motion: reduce) {
+  .tide-scene :is(.packet, .collect) {
+    display: none;
+  }
+}

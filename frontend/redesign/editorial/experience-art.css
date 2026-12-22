@@ -1,0 +1,147 @@
+/* Distances use the 320 × 320 thumbnail coordinates. project-art.css
+   handles hover, keyboard focus, pausing and reduced motion. */
+.role-art .animate {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+.role-art :is(.vein, .shield, .contour, .embedding, .reach) {
+  --motion: draw-line;
+  stroke-dasharray: 100;
+  stroke-linecap: round;
+}
+@keyframes draw-line {
+  0% { stroke-dashoffset: 100; opacity: 0; }
+  10%, 65% { opacity: 1; }
+  55%, 100% { stroke-dashoffset: 0; }
+  90%, 100% { opacity: 0; }
+}
+
+.role-art :is(.seed-route, .milk, .rna, .helix, .flight) {
+  --motion: travel-line;
+  stroke-dasharray: 18 105;
+  stroke-linecap: round;
+}
+@keyframes travel-line {
+  0% { stroke-dashoffset: 20; opacity: 0; }
+  10%, 60% { opacity: 1; }
+  78%, 100% { stroke-dashoffset: -102; opacity: 0; }
+}
+
+/* Seedalive's route ends at a new market. */
+.role-art :is(.arrival, .lesson, .neighbours) { --motion: ripple; }
+.role-art .arrival { --delay: 1.5s; }
+@keyframes ripple {
+  0% { transform: scale(0.7); opacity: 0; }
+  10% { opacity: 1; }
+  48%, 100% { transform: scale(2.1); opacity: 0; }
+}
+
+/* The milk runs down the spout and the original rosetta opens in the cup. */
+.role-art .milk { --period: 1.3s; }
+.role-art .pour {
+  --motion: pour-milk;
+  --period: 2.6s;
+  transform-box: view-box;
+  transform-origin: 154px 191px;
+}
+@keyframes pour-milk {
+  0%, 100% { transform: scale(0.18); opacity: 0; }
+  15% { opacity: 1; }
+  52%, 85% { transform: scale(1); opacity: 1; }
+}
+
+/* Olympus: the ledger is read row by row before the graph fills. */
+.role-art .ledger { --motion: read-ledger; --curve: steps(5); }
+@keyframes read-ledger {
+  0% { transform: translateY(0); }
+  40%, 100% { transform: translateY(78px); }
+  0%, 38% { opacity: 0.9; }
+  40%, 100% { opacity: 0; }
+}
+.role-art .chart-reveal { --motion: fill-chart; transform-origin: top; }
+.role-art .chart-reveal:nth-child(2) { --delay: 0.1s; }
+.role-art .chart-reveal:nth-child(3) { --delay: 0.2s; }
+.role-art .chart-reveal:nth-child(4) { --delay: 0.3s; }
+@keyframes fill-chart {
+  0%, 100% { transform: scaleY(0); }
+  24%, 39% { transform: scaleY(0.9); }
+  65% { transform: scaleY(0); }
+}
+
+/* Each set of points converges on its own cell cluster. */
+.role-art .cluster { --motion: cluster-points; transform-box: view-box; }
+.role-art .cluster:nth-child(2) { --delay: 0.2s; }
+.role-art .cluster:nth-child(3) { --delay: 0.4s; }
+@keyframes cluster-points {
+  0%, 100% { transform: scale(1.7); opacity: 0; }
+  15%, 68% { opacity: 1; }
+  52%, 75% { transform: scale(0.48); }
+}
+
+/* The microscope sweeps its field of view and isolates a cell. */
+.role-art .scan { --motion: microscope-scan; }
+.role-art .contour { --delay: 0.5s; fill: none; stroke: #fff5ce; stroke-width: 7; }
+@keyframes microscope-scan {
+  0% { transform: translateY(0); }
+  55%, 100% { transform: translateY(177px); }
+}
+
+/* A light goes on above the teaching illustration. */
+.role-art .bulb { --motion: light-up; }
+.role-art .idea-rays { --motion: rays; transform-box: view-box; transform-origin: 160px 107px; }
+@keyframes light-up {
+  0%, 100% { opacity: 0; }
+  28%, 72% { opacity: 1; }
+}
+@keyframes rays {
+  0%, 100% { transform: scale(0.5); opacity: 0; }
+  34%, 62% { transform: scale(1.4); opacity: 1; }
+}
+
+/* Thesis embeddings, the RNA course and the leaf's protective perimeter. */
+.role-art .neighbours { --delay: 1s; }
+.role-art .rna { --curve: linear; }
+.role-art .lesson { --delay: 0.6s; }
+.role-art .shield { --delay: 0.6s; }
+
+/* The wings flex at the bee's thorax as the DNA ribbon lights up. */
+.role-art .wingbeat {
+  --motion: beat-wings;
+  --period: 0.52s;
+  transform-box: view-box;
+  transform-origin: 160px 135px;
+}
+@keyframes beat-wings {
+  50% { transform: scaleY(0.48); }
+}
+
+/* Follow the dotted flight path next to the strawberry. */
+.role-art .fly { --motion: fruit-fly; --period: 3.2s; transform-origin: 255px 157px; transform-box: view-box; }
+@keyframes fruit-fly {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(14px, 30px) rotate(-35deg); }
+  48% { transform: translate(-31px, 68px) rotate(-15deg); }
+  74% { transform: translate(-5px, 45px) rotate(25deg); }
+}
+
+/* Chegg's reading light illuminates the flower. */
+.role-art .lamp { --motion: study-light; }
+.role-art .bloom { --motion: light-up; --delay: 0.35s; }
+@keyframes study-light {
+  0%, 100% { opacity: 0; }
+  28%, 72% { opacity: 0.5; }
+}
+
+/* Marketing reach follows the paper plane. */
+.role-art .flight { --period: 2s; }
+.role-art .reach { --period: 2s; --delay: 0.7s; }
+
+/* KVK: each bead has a different starting point and travel distance. */
+.role-art .counter { --motion: tally; }
+.role-art .counter:nth-of-type(2) { --delay: 0.25s; }
+.role-art .counter:nth-of-type(3) { --delay: 0.5s; }
+@keyframes tally {
+  0%, 80%, 100% { transform: translateX(0); }
+  30%, 52% { transform: translateX(var(--travel)); }
+}

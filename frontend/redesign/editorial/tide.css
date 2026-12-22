@@ -1,0 +1,146 @@
+:root {
+  --pine: #0b1c31;
+  --cream: #f4faff;
+  --apricot: #79efda;
+  --paper: #f4f7f8;
+  --copper: #00695f;
+  --muted: #495e6d;
+  --wash: #e0e9ed;
+  --back: #081b30;
+  --aura: #09455a74;
+  --beam: #189989;
+  --rule: color-mix(in srgb, var(--pine) 18%, var(--paper));
+  --sage-7: var(--rule);
+  --sage-8: color-mix(in srgb, var(--pine) 28%, var(--paper));
+}
+:root .hero {
+  background: radial-gradient(
+      ellipse 32% 65% at 73% 49%,
+      var(--aura),
+      transparent
+    )
+    var(--back);
+}
+:root .profile-container {
+  --ring: var(--apricot);
+}
+:root .byline-text span,
+:root .art-controls label:not(:has(:checked), :hover) {
+  color: color-mix(in srgb, var(--cream) 78%, var(--back));
+}
+:root .lede {
+  color: color-mix(in srgb, var(--cream) 87%, var(--back));
+}
+:root .contact-link {
+  color: var(--cream);
+  text-decoration-color: color-mix(in srgb, var(--cream) 45%, transparent);
+}
+:root .contact-link:hover {
+  color: var(--apricot);
+  text-decoration-color: currentColor;
+}
+:root .contact-link:focus-visible {
+  outline-color: var(--apricot);
+}
+:root .project p,
+:root .engineering-intro p,
+:root .compact-item dd {
+  color: color-mix(in srgb, var(--pine) 81%, var(--paper));
+}
+:root #about.chapter {
+  background: var(--wash);
+}
+:root .chapter.closing {
+  background: var(--back);
+  color: var(--cream);
+}
+:root .project-note {
+  color: color-mix(in srgb, var(--cream) 74%, var(--back));
+}
+:root .motion-study .timeline::after {
+  background: linear-gradient(var(--beam), var(--copper));
+}
+:root .motion-study .reading::before {
+  background: var(--beam);
+}
+:root .wire path:not([stroke^="url"]) {
+  stroke: var(--copper);
+}
+:root .wire stop {
+  stop-color: var(--copper);
+}
+:root .wire stop:last-child {
+  stop-color: var(--beam);
+}
+@media (max-width: 760px) {
+  :root .hero {
+    background-position: bottom;
+    background-size: 100% 58%;
+    background-repeat: no-repeat;
+  }
+}
+
+/* Visitor counter preview */
+.hero:has(.visit-count) { position: relative; }
+.visit-count {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  min-height: 36px;
+  padding-inline: 1rem 0.875rem;
+  background: color-mix(in srgb, var(--apricot) 7%, var(--back));
+  border: 1px solid #79efda42;
+  border-radius: 999px;
+  cursor: pointer;
+  color: color-mix(in srgb, var(--cream) 84%, var(--back));
+  font: 450 0.875rem/1.3 var(--sans);
+}
+.visit-count:is(:hover, :focus-visible) { border-color: #79efda99; }
+@media (max-width: 420px) {
+  .byline:has(.visit-count) { gap: 0.75rem; }
+  .visit-count { font-size: 0.78rem; padding-inline: 0.75rem 0.625rem; }
+}
+@media (max-width: 360px) {
+  .hero:has(.visit-count) { padding-top: 4.5rem; }
+}
+.visit-light {
+  width: 7px;
+  height: 7px;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background: var(--apricot);
+  box-shadow: 0 0 0 4px #79efda1c;
+}
+.visit-total {
+  display: flex;
+  color: var(--cream);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.visit-count:is(:hover, :focus-visible) .visit-total { color: var(--apricot); }
+.visit-reel {
+  height: 1.3em;
+  overflow: hidden;
+}
+.visit-reel > span { display: block; }
+.counted .visit-reel > span { transform: translateY(-50%); }
+.visit-confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .visit-reel > span { transition: transform 650ms cubic-bezier(.2,.8,.2,1) 650ms; }
+  .visit-light { animation: visit-pulse 2.8s ease-out infinite; }
+  @keyframes visit-pulse {
+    0% { box-shadow: 0 0 0 0 #79efda70; }
+    65%, 100% { box-shadow: 0 0 0 8px #79efda00; }
+  }
+}
