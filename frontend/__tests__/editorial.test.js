@@ -17,7 +17,7 @@ test('the folding envelope keeps an accessible email link in the contact row', (
   expect(mail.querySelector('.mail-paper')).toHaveAttribute('aria-hidden', 'true');
 });
 
-test('only the I build line types at nine characters per second and respects motion preferences', () => {
+test('only the I build line types at 18 characters per second and respects motion preferences', () => {
   document.getElementById('data-canvas').remove();
   const { matchMedia, IntersectionObserver } = window;
   const preference = { matches: false, addEventListener: jest.fn() };
@@ -37,18 +37,18 @@ test('only the I build line types at nine characters per second and respects mot
     const first = build.firstChild;
     expect(build).toHaveAttribute('aria-hidden', 'true');
     expect(first.textContent).toBe('');
-    jest.advanceTimersByTime(450);
+    jest.advanceTimersByTime(225);
     expect(first.textContent).toBe('r');
-    jest.advanceTimersByTime(1000);
+    jest.advanceTimersByTime(500);
     expect(first.textContent).toBe('reliable &');
     expect(build.textContent).toBe('reliable & scalable pipelines.');
     visibility([{ isIntersecting: false }]);
     jest.advanceTimersByTime(2000);
     expect(first.textContent).toBe('reliable &');
     visibility([{ isIntersecting: true }]);
-    jest.advanceTimersByTime(2400);
+    jest.advanceTimersByTime(1170);
     expect(first.textContent).toBe(build.textContent);
-    jest.advanceTimersByTime(600);
+    jest.advanceTimersByTime(335);
     expect(first.textContent).toBe('');
     expect(build.textContent).toBe('trusted & tested models.');
     preference.matches = true;
