@@ -12,7 +12,7 @@
     <link rel="preload" href="vendor/newsreader.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="vendor/public-sans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="vendor/sage.css" />
-    <link rel="stylesheet" href="editorial.css?v=origami" />
+    <link rel="stylesheet" href="editorial.css?v=mobile-layout" />
     <link rel="stylesheet" href="easter-eggs.css" />
     <link rel="stylesheet" href="tide-art.css?v=tracking" />
     <link rel="stylesheet" href="tide.css?v=visit-pill3" />
@@ -951,7 +951,7 @@
             <details class="education-entry">
               <summary>
                 <span class="edu-degree">M.Sc. Plant Sciences</span>
-                <span class="edu-inst">Ludwig-Maximilians-Universität München · 2024</span>
+                <span class="edu-inst">Ludwig-Maximilians-Universität München&nbsp;·&nbsp;2024</span>
               </summary>
               <div class="edu-body">
                 <ul class="education-bullets">
@@ -974,7 +974,7 @@
             <details class="education-entry">
               <summary>
                 <span class="edu-degree">M.Sc. Agribusiness Management</span>
-                <span class="edu-inst">Rome Business School · 2020</span>
+                <span class="edu-inst">Rome Business School&nbsp;·&nbsp;2020</span>
               </summary>
               <div class="edu-body">
                 <ul class="education-bullets">
@@ -985,7 +985,7 @@
             <details class="education-entry">
               <summary>
                 <span class="edu-degree">B.Sc. Agriculture</span>
-                <span class="edu-inst">Dr PDKV, Amravati · 2018</span>
+                <span class="edu-inst">Dr PDKV, Amravati&nbsp;·&nbsp;2018</span>
               </summary>
               <div class="edu-body">
                 <ul class="education-bullets">
@@ -1003,44 +1003,53 @@
             <dl class="compact-list">
               <div class="compact-item">
                 <dt>Data</dt>
-                <dd>dbt · BigQuery · Airbyte · Airflow · Snowplow · Informatica IICS</dd>
+                <dd>dbt&nbsp;· BigQuery&nbsp;· Airbyte&nbsp;· Airflow&nbsp;· Snowplow&nbsp;· Informatica&nbsp;IICS</dd>
               </div>
               <div class="compact-item">
                 <dt>Code &amp; Infra</dt>
                 <dd>
-                  Python · SQL · R · Bash · GCP / Azure / AWS · Docker · Terraform / OpenTofu · Git · CI/CD
+                  Python&nbsp;· SQL&nbsp;· R&nbsp;· Bash&nbsp;· GCP&nbsp;/ Azure&nbsp;/ AWS&nbsp;·
+                  Docker&nbsp;· Terraform&nbsp;/ OpenTofu&nbsp;· Git&nbsp;· CI/CD
                 </dd>
               </div>
               <div class="compact-item">
                 <dt>Analytics</dt>
-                <dd>Lightdash · Looker Studio · Power BI · Tableau · A/B testing</dd>
+                <dd>Lightdash&nbsp;· Looker&nbsp;Studio&nbsp;· Power&nbsp;BI&nbsp;· Tableau&nbsp;· A/B&nbsp;testing</dd>
               </div>
               <div class="compact-item">
                 <dt>ML</dt>
-                <dd>PyTorch · scikit-learn · Vision Transformers · self-supervised learning</dd>
+                <dd>PyTorch&nbsp;· scikit-learn&nbsp;· Vision&nbsp;Transformers&nbsp;· self-supervised learning</dd>
               </div>
             </dl>
           </div>
           <div class="about-col">
             <h3>Languages</h3>
             <p class="lang-line">
-              English ·
-              <button type="button" class="egg">
-                <span class="egg-word">Hindi</span>
-                <span class="egg-native" lang="hi" aria-hidden="true">हिन्दी</span>
-              </button> ·
-              <button type="button" class="egg">
-                <span class="egg-word">Telugu</span>
-                <span class="egg-native" lang="te" aria-hidden="true">తెలుగు</span>
-              </button>&nbsp;(native) ·
-              <button type="button" class="egg">
-                <span class="egg-word">Italian</span>
-                <span class="egg-native" lang="it" aria-hidden="true">Italiano</span>
-              </button>&nbsp;B2 ·
-              <button type="button" class="egg">
-                <span class="egg-word">German</span>
-                <span class="egg-native" lang="de" aria-hidden="true">Deutsch</span>
-              </button>&nbsp;B2
+              <span>English ·</span>
+              <span>
+                <button type="button" class="egg">
+                  <span class="egg-word">Hindi</span>
+                  <span class="egg-native" lang="hi" aria-hidden="true">हिन्दी</span>
+                </button> ·
+              </span>
+              <span>
+                <button type="button" class="egg">
+                  <span class="egg-word">Telugu</span>
+                  <span class="egg-native" lang="te" aria-hidden="true">తెలుగు</span>
+                </button> (native) ·
+              </span>
+              <span>
+                <button type="button" class="egg">
+                  <span class="egg-word">Italian</span>
+                  <span class="egg-native" lang="it" aria-hidden="true">Italiano</span>
+                </button> B2 ·
+              </span>
+              <span>
+                <button type="button" class="egg">
+                  <span class="egg-word">German</span>
+                  <span class="egg-native" lang="de" aria-hidden="true">Deutsch</span>
+                </button> B2
+              </span>
             </p>
           </div>
         </div>
@@ -1128,13 +1137,13 @@
       </section>
     </main>
 
-    <script src="creative.js?v=confetti-drag"></script>
+    <script src="creative.js?v=responsive-dots"></script>
     <script src="easter-eggs.js?v=origami"></script>
     <script type="module" src="tide-art.js?v=lens2"></script>
     <script type="module" src="coverage.js"></script>
     <script type="module">
       const query = new URLSearchParams(location.search);
-      if (query.has("visits")) await import("./motion/visits.js?v=confetti-drag");
+      if (query.has("visits")) await import("./motion/visits.js?v=rotation");
       if (query.has("motion")) {
         const sheet = document.createElement("link");
         sheet.rel = "stylesheet";

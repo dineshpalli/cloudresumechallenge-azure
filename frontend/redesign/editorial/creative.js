@@ -118,8 +118,8 @@ setupGroupToggle("#education > h3", "degree-list", "degrees");
   if (!ctx) return;
   var hero = c.closest(".hero") || c.parentElement;
   const controls = hero.querySelector(".art-controls");
-  var dpr = Math.min(devicePixelRatio || 1, 2);
-  var W,
+  var dpr,
+    W,
     H,
     N,
     mode = controls.querySelector("input:checked").value,
@@ -270,6 +270,7 @@ setupGroupToggle("#education > h3", "degree-list", "degrees");
     var r = c.parentElement.getBoundingClientRect();
     W = r.width;
     H = r.height || W / 1.24;
+    dpr = Math.min(devicePixelRatio || 1, 2);
     c.width = W * dpr;
     c.height = H * dpr;
     var nn = W < 420 ? 2197 : 5832;

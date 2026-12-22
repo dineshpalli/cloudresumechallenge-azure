@@ -224,7 +224,7 @@ test.each(['noise', 'structure', 'signal'])('%s dots react locally to falling co
 });
 
 test('confetti slows in dense dots, drifts with their motion and accelerates on exit', () => {
-  const { matchMedia, IntersectionObserver, requestAnimationFrame } = window;
+  const { matchMedia, IntersectionObserver, requestAnimationFrame, innerWidth, innerHeight } = window;
   const ctx = {
     scale() {}, translate() {}, clearRect() {}, save() {}, restore() {}, rotate() {},
     beginPath() {}, moveTo() {}, quadraticCurveTo() {}, fill() {}, fillRect() {}
@@ -256,11 +256,20 @@ test('confetti slows in dense dots, drifts with their motion and accelerates on 
     for (let t = 240; t <= 520; t += 20) frame(t);
     expect(hit.vy).toBeCloseTo(exitSpeed + 620 * 0.3);
     expect(free.y).toBeCloseTo(450 * 0.52 + 310 * 0.52 ** 2);
+
+    // Rotation should resize the backing store without sweeping across unrelated dots.
+    const overlay = document.querySelector('.visit-confetti');
+    const oldX = free.x;
+    Object.assign(window, { innerWidth: innerHeight, innerHeight: innerWidth });
+    frame(540);
+    expect(overlay.width).toBe(innerHeight * window.devicePixelRatio);
+    expect(overlay.height).toBe(innerWidth * window.devicePixelRatio);
+    expect(free.prevX).toBeCloseTo(oldX * innerHeight / innerWidth);
     frame(3250);
     expect(document.querySelector('.visit-confetti')).toBeNull();
   } finally {
     jest.useRealTimers();
     canvas.mockRestore();
-    Object.assign(window, { matchMedia, IntersectionObserver, requestAnimationFrame });
+    Object.assign(window, { matchMedia, IntersectionObserver, requestAnimationFrame, innerWidth, innerHeight });
   }
 });

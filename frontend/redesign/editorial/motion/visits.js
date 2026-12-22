@@ -57,14 +57,19 @@ function burst(button) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   active++;
-  const scale = Math.min(devicePixelRatio, 2);
-  const width = innerWidth, height = innerHeight;
-  canvas.width = width * scale;
-  canvas.height = height * scale;
+  let width, height, scale;
+  function fitCanvas() {
+    width = innerWidth;
+    height = innerHeight;
+    scale = Math.min(devicePixelRatio, 2);
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    ctx.scale(scale, scale);
+  }
+  fitCanvas();
   canvas.className = "visit-confetti";
   canvas.setAttribute("aria-hidden", "true");
   document.body.append(canvas);
-  ctx.scale(scale, scale);
 
   const rect = button.getBoundingClientRect();
   const x = rect.left + rect.width / 2, y = rect.top + rect.height / 2;
@@ -92,6 +97,12 @@ function burst(button) {
       canvas.remove();
       active--;
       return;
+    }
+    // Keep the drawing and dot collisions in the same CSS pixels after rotation.
+    if (width !== innerWidth || height !== innerHeight || scale !== Math.min(devicePixelRatio, 2)) {
+      const ratio = innerWidth / width;
+      fitCanvas();
+      for (const p of particles) p.x *= ratio;
     }
     const dt = Math.min(0.05, t - last);
     last = t;
