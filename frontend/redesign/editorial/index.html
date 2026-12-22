@@ -15,7 +15,7 @@
     <link rel="stylesheet" href="editorial.css?v=mobile-layout" />
     <link rel="stylesheet" href="easter-eggs.css" />
     <link rel="stylesheet" href="tide-art.css?v=tracking" />
-    <link rel="stylesheet" href="tide.css?v=visit-pill3" />
+    <link rel="stylesheet" href="tide.css?v=live-visits" />
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to main content</a>
@@ -1143,8 +1143,14 @@
     <script type="module" src="coverage.js"></script>
     <script type="module">
       const query = new URLSearchParams(location.search);
-      if (query.has("visits")) await import("./motion/visits.js?v=rotation");
-      if (query.has("motion")) {
+      const homepage = location.pathname === "/" || location.pathname === "/index.html";
+      if (homepage || query.has("visits")) {
+        import("./motion/visits.js?v=limited-visits").then(({ registerVisit, showCount }) => {
+          if (homepage) registerVisit();
+          else showCount(1083, true); // Standalone design preview without a database.
+        });
+      }
+      if (homepage || query.has("motion")) {
         const sheet = document.createElement("link");
         sheet.rel = "stylesheet";
         sheet.href = "motion/preview.css?v=outline-send";
