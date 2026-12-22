@@ -55,8 +55,9 @@ setupGroupToggle("#education > h3", "degree-list", "degrees");
   const track = document.querySelector(".pitch-build .pitch-track");
   if (!track || !window.matchMedia || !window.IntersectionObserver) return;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  // The Rive reference advances one character every 10 frames at 60 fps.
-  const interval = 1000 / (6 * 1.5);
+  // Speed up the typing cycle while keeping the original cursor cadence.
+  const baseInterval = 1000 / 9;
+  const interval = baseInterval / 2;
   const hold = 6;
   const lead = 4;
 
@@ -66,7 +67,7 @@ setupGroupToggle("#education > h3", "degree-list", "degrees");
   const rest = document.createElement("span");
   overlay.className = "pitch-type";
   overlay.setAttribute("aria-hidden", "true");
-  overlay.style.setProperty("--blink", 2 * interval + "ms");
+  overlay.style.setProperty("--blink", 2 * baseInterval + "ms");
   overlay.append(typed, rest);
 
   let phrase = 0;
