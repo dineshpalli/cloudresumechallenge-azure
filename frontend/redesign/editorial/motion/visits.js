@@ -1,4 +1,6 @@
 const gravity = 620;
+const airDrag = 1.6;
+const fanSpeed = 900;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const dots = document.getElementById("data-canvas");
 const counter = document.createElement("button");
@@ -77,11 +79,11 @@ function advance(p, dt) {
   p.prevX = p.x;
   p.prevY = p.y;
 
-  const air = Math.exp(-1.6 * dt);
+  const air = Math.exp(-airDrag * dt);
   const fall = gravity * (1 - 0.5 * grip);
   const flutter = p.clock * 9 + p.phase;
   p.clock += dt * (1 - 0.8 * grip);
-  p.x += p.vx * (1 - air) / 1.6 + 9 * (Math.sin(p.clock * 9 + p.phase) - Math.sin(flutter));
+  p.x += p.vx * (1 - air) / airDrag + 9 * (Math.sin(p.clock * 9 + p.phase) - Math.sin(flutter));
   p.y += (p.vy + fall * dt / 2) * dt;
   p.vx *= air;
   p.vy += fall * dt;
@@ -114,7 +116,7 @@ function burst(button) {
   // Fan inwards from the top right so the burst stays on screen.
   const particles = Array.from({ length: 84 }, (_, i) => ({
     x, y,
-    vx: random(-Math.min(900, x * 1.55), (width - x) * 1.5),
+    vx: random(-Math.min(fanSpeed, x * 1.55), (width - x) * 1.5),
     vy: -random(-245, Math.sqrt(2 * gravity * Math.max(0, y - 10))),
     density: 0, currentX: 0, currentY: 0, contactTime: 0, clock: 0,
     spin: random(-10, 10),
@@ -124,6 +126,26 @@ function burst(button) {
     glint: i % 8 === 0,
     life: random(1.35, 1.8)
   }));
+
+  // The normal fan can travel at most fanSpeed / airDrag horizontally.
+  // As the gap grows, aim more of the burst, keeping some loose scatter.
+  const field = dots?.getBoundingClientRect();
+  if (field?.width && field.height) {
+    const gap = field.left + field.width / 2 - x;
+    const drop = field.top + field.height / 2 - y;
+    const reach = fanSpeed / airDrag;
+    const share = Math.min(0.7, (Math.abs(gap) / reach - 0.55) * 2);
+    if (share > 0 && drop > 0 && y + drop < height) {
+      const spread = Math.min(field.width, field.height) * 0.35;
+      for (const p of particles) {
+        if (Math.random() >= share) continue;
+        // Solve for the downward crossing, then invert horizontal air drag.
+        // After launch, the same flutter and dot currents take over as usual.
+        const time = (Math.sqrt(p.vy ** 2 + 2 * gravity * drop) - p.vy) / gravity;
+        p.vx = (gap + random(-spread, spread)) * airDrag / (1 - Math.exp(-airDrag * time));
+      }
+    }
+  }
 
   const start = performance.now();
   let last = 0;

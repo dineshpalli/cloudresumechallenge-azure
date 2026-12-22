@@ -26,6 +26,13 @@ for (const name of await readdir(join(editorial, "vendor"))) {
   if (/\.(woff2|js|css|txt)$/.test(name)) await copy(join(editorial, "vendor", name), "vendor/" + name);
 }
 
+const icons = join(frontend, "images/favicon");
+await copy(join(icons, "favicon.ico"), "favicon.ico");
+for (const name of [
+  "favicon-16x16.png", "favicon-32x32.png", "apple-touch-icon.png",
+  "android-chrome-192x192.png", "android-chrome-512x512.png", "site.webmanifest",
+]) await copy(join(icons, name), "images/favicon/" + name);
+
 const html = await readFile(join(editorial, "index.html"), "utf8");
 for (const [, path] of html.matchAll(/<img src="([^"]+)"/g)) {
   const asset = path.replace(/^(\.\.\/)+/, "");
@@ -38,7 +45,7 @@ const startup = html.match(/<script type="module">([\s\S]*?)<\/script>/)?.[1];
 if (!startup) throw new Error("Missing portfolio startup module");
 const hash = createHash("sha256").update(startup.replace(/\r\n?/g, "\n")).digest("base64");
 await writeFile(join(dist, "_headers"), `/*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-${hash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-${hash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
