@@ -80,7 +80,7 @@
   }
 }
 
-/* Visitor counter preview */
+/* Visitor counter */
 .hero:has(.visit-count) { position: relative; }
 .visit-count {
   position: absolute;
@@ -125,6 +125,7 @@
 .visit-reel {
   height: 1.3em;
   overflow: hidden;
+  white-space: nowrap;
 }
 .visit-reel > span { display: block; }
 .counted .visit-reel > span { transform: translateY(-50%); }

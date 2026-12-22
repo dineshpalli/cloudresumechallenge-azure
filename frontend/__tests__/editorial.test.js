@@ -223,6 +223,37 @@ test.each(['noise', 'structure', 'signal'])('%s dots react locally to falling co
   }
 });
 
+test('a visit increments once per tab and rolls the entire changing suffix', async () => {
+  const { matchMedia, fetch } = window;
+  window.matchMedia = () => ({ matches: false });
+  window.fetch = jest.fn(async () => ({ ok: true, json: async () => ({ count: 1100 }) }));
+  try {
+    let visits;
+    jest.isolateModules(() => { visits = require('../redesign/editorial/motion/visits'); });
+    await visits.registerVisit();
+    const pill = document.querySelector('.visit-count');
+    expect(pill).toHaveAccessibleName('1,100 visits. Celebrate with confetti');
+    expect(pill.querySelector('.visit-reel').innerHTML).toBe('<span>099<br>100</span>');
+    await visits.registerVisit();
+    expect(window.fetch.mock.calls.map(([url, opts]) => [url, opts.method])).toEqual([
+      ['/api/visits', 'POST'], ['/api/visits', 'GET'],
+    ]);
+    expect(pill.querySelector('.visit-total')).toHaveTextContent('1,100');
+    sessionStorage.removeItem('portfolio-visit');
+    window.fetch.mockResolvedValueOnce({ ok: false, status: 429, json: async () => ({ count: 1101 }) });
+    await visits.registerVisit();
+    expect(pill).toHaveAccessibleName('1,101 visits. Celebrate with confetti');
+    expect(pill.querySelector('.visit-reel')).toBeNull();
+    expect(sessionStorage.getItem('portfolio-visit')).toBe('1');
+    window.fetch.mockResolvedValueOnce({ ok: false });
+    await visits.registerVisit();
+    expect(pill.querySelector('.visit-total')).toHaveTextContent('Celebrate');
+  } finally {
+    sessionStorage.removeItem('portfolio-visit');
+    Object.assign(window, { matchMedia, fetch });
+  }
+});
+
 test('confetti slows in dense dots, drifts with their motion and accelerates on exit', () => {
   const { matchMedia, IntersectionObserver, requestAnimationFrame, innerWidth, innerHeight } = window;
   const ctx = {

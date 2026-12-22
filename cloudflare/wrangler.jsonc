@@ -1,0 +1,12 @@
+{
+  "name": "dinesh-palli",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-06-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dinesh-palli-visits",
+      "database_id": "21a5e7ed-8561-407b-80f0-f854e2c39d2f"
+    }
+  ]
+}

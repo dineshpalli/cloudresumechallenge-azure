@@ -1,23 +1,59 @@
-// Local design preview only. No storage, analytics or requests to the old API.
 const gravity = 620;
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const dots = document.getElementById("data-canvas");
 const counter = document.createElement("button");
 counter.className = "visit-count";
 counter.type = "button";
-counter.setAttribute("aria-label", "1,083 visits. Celebrate with confetti");
+counter.setAttribute("aria-label", "Celebrate with confetti");
 counter.innerHTML = `
   <span class="visit-light"></span>
-  <span class="visit-total">1,08<span class="visit-reel"><span>2<br>3</span></span></span>
-  visits`;
+  <span class="visit-total">…</span>
+  <span class="visit-label">visits</span>`;
 document.querySelector(".byline").append(counter);
 
-const reveal = new IntersectionObserver(([entry]) => {
-  if (!entry.isIntersecting) return;
-  counter.classList.add("counted");
-  reveal.disconnect();
-}, { threshold: 0.8 });
-reveal.observe(counter);
+const total = counter.querySelector(".visit-total");
+export function showCount(count, incremented) {
+  const current = count.toLocaleString("en-US");
+  counter.setAttribute("aria-label", current + " visits. Celebrate with confetti");
+  total.textContent = current;
+  if (!incremented || reduced.matches) return;
+
+  // Roll only the changed suffix, including carries such as 1,099 → 1,100.
+  const previous = (count - 1).toLocaleString("en-US");
+  let start = 0;
+  while (previous[start] === current[start]) start++;
+  const reel = document.createElement("span");
+  reel.className = "visit-reel";
+  const digits = document.createElement("span");
+  digits.append(previous.slice(start), document.createElement("br"), current.slice(start));
+  reel.append(digits);
+  total.replaceChildren(current.slice(0, start), reel);
+  requestAnimationFrame(() => requestAnimationFrame(() => counter.classList.add("counted")));
+}
+
+export async function registerVisit() {
+  const key = "portfolio-visit";
+  let counted = false;
+  try { counted = sessionStorage.getItem(key) === "1"; } catch { /* Storage is optional. */ }
+  try {
+    const response = await fetch("/api/visits", {
+      method: counted ? "GET" : "POST",
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
+    const limited = response.status === 429;
+    if (!response.ok && !limited) throw new Error("Counter unavailable");
+    const { count } = await response.json();
+    if (!Number.isSafeInteger(count) || count < 1) throw new Error("Invalid count");
+    try { sessionStorage.setItem(key, "1"); } catch { /* Count page loads if storage is blocked. */ }
+    showCount(count, !counted && !limited);
+  } catch {
+    // Keep the confetti button usable without displaying a made-up total.
+    counter.setAttribute("aria-label", "Celebrate with confetti");
+    total.textContent = "Celebrate";
+    counter.querySelector(".visit-label")?.remove();
+  }
+}
 
 let active = 0;
 counter.addEventListener("click", () => {
