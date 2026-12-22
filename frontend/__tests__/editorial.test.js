@@ -10,6 +10,52 @@ beforeEach(() => {
 
 afterEach(() => document.body.replaceChildren());
 
+test('only the I build line types at nine characters per second and respects motion preferences', () => {
+  document.getElementById('data-canvas').remove();
+  const { matchMedia, IntersectionObserver } = window;
+  const preference = { matches: false, addEventListener: jest.fn() };
+  window.matchMedia = () => preference;
+  let visibility;
+  window.IntersectionObserver = jest.fn(callback => {
+    visibility = callback;
+    return { observe: jest.fn() };
+  });
+  jest.useFakeTimers();
+  try {
+    jest.isolateModules(() => require('../redesign/editorial/creative'));
+    const build = document.querySelector('.pitch-build .pitch-type');
+    const slogan = document.querySelector('.hero-pitch > .pitch-track');
+    expect(slogan.querySelector('.pitch-type')).toBeNull();
+    expect(slogan.children).toHaveLength(3);
+    const first = build.firstChild;
+    expect(build).toHaveAttribute('aria-hidden', 'true');
+    expect(first.textContent).toBe('');
+    jest.advanceTimersByTime(450);
+    expect(first.textContent).toBe('r');
+    jest.advanceTimersByTime(1000);
+    expect(first.textContent).toBe('reliable &');
+    expect(build.textContent).toBe('reliable & scalable pipelines.');
+    visibility([{ isIntersecting: false }]);
+    jest.advanceTimersByTime(2000);
+    expect(first.textContent).toBe('reliable &');
+    visibility([{ isIntersecting: true }]);
+    jest.advanceTimersByTime(2400);
+    expect(first.textContent).toBe(build.textContent);
+    jest.advanceTimersByTime(600);
+    expect(first.textContent).toBe('');
+    expect(build.textContent).toBe('trusted & tested models.');
+    preference.matches = true;
+    preference.addEventListener.mock.calls[0][1]();
+    expect(document.querySelector('.pitch-type')).toBeNull();
+    expect(document.querySelector('.pitch-track').firstElementChild.textContent).toBe('reliable & scalable pipelines.');
+    expect(jest.getTimerCount()).toBe(0);
+  } finally {
+    jest.useRealTimers();
+    window.matchMedia = matchMedia;
+    window.IntersectionObserver = IntersectionObserver;
+  }
+});
+
 test('coverage has a static fallback and keeps both readings in sync with the chart', () => {
   const chart = document.querySelector('.coverage');
   expect(chart).not.toBeVisible();

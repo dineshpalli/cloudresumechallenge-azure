@@ -51,6 +51,66 @@ function setupGroupToggle(headingSelector, groupId, noun) {
 setupGroupToggle("#journey > h2", "career-timeline", "roles");
 setupGroupToggle("#education > h3", "degree-list", "degrees");
 
+(function setupPitch() {
+  const track = document.querySelector(".pitch-build .pitch-track");
+  if (!track || !window.matchMedia || !window.IntersectionObserver) return;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  // The Rive reference advances one character every 10 frames at 60 fps.
+  const interval = 1000 / (6 * 1.5);
+  const hold = 6;
+  const lead = 4;
+
+  const phrases = Array.from(track.children, (span) => span.textContent);
+  const overlay = document.createElement("span");
+  const typed = document.createElement("span");
+  const rest = document.createElement("span");
+  overlay.className = "pitch-type";
+  overlay.setAttribute("aria-hidden", "true");
+  overlay.style.setProperty("--blink", 2 * interval + "ms");
+  overlay.append(typed, rest);
+
+  let phrase = 0;
+  let cursor = 0;
+  let wait = lead;
+  function render() {
+    const text = phrases[phrase];
+    typed.textContent = text.slice(0, cursor);
+    rest.textContent = text.slice(cursor);
+  }
+  function tick() {
+    if (--wait > 0) return;
+    if (cursor === phrases[phrase].length) {
+      phrase = (phrase + 1) % phrases.length;
+      cursor = 0;
+      wait = lead;
+    } else {
+      cursor++;
+      wait = cursor === phrases[phrase].length ? hold : 1;
+    }
+    render();
+  }
+  render();
+
+  let visible = true;
+  let timer;
+  function sync() {
+    clearInterval(timer);
+    if (reduced.matches) {
+      overlay.remove();
+      return;
+    }
+    if (!overlay.isConnected) track.append(overlay);
+    if (visible && !document.hidden) timer = setInterval(tick, interval);
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    sync();
+  }).observe(track);
+  document.addEventListener("visibilitychange", sync);
+  reduced.addEventListener("change", sync);
+  sync();
+})();
+
 (function () {
   var c = document.getElementById("data-canvas");
   if (!c) return;
