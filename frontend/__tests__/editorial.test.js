@@ -10,6 +10,13 @@ beforeEach(() => {
 
 afterEach(() => document.body.replaceChildren());
 
+test('the folding envelope keeps an accessible email link in the contact row', () => {
+  const mail = document.querySelector('#contact .contact-social a[href^="mailto:"]');
+  expect(mail).toHaveAttribute('href', 'mailto:himself@dineshpalli.com');
+  expect(mail).toHaveAccessibleName(/email.*himself@dineshpalli\.com/i);
+  expect(mail.querySelector('.mail-paper')).toHaveAttribute('aria-hidden', 'true');
+});
+
 test('only the I build line types at nine characters per second and respects motion preferences', () => {
   document.getElementById('data-canvas').remove();
   const { matchMedia, IntersectionObserver } = window;
@@ -163,5 +170,97 @@ test('SelfAdapt moves the lens and clip together and clears both on exit', () =>
     window.matchMedia = originalMedia;
     if (originalPoint) window.DOMPoint = originalPoint;
     else delete window.DOMPoint;
+  }
+});
+
+test.each(['noise', 'structure', 'signal'])('%s dots react locally to falling confetti and recover', mode => {
+  const { matchMedia, IntersectionObserver, ResizeObserver, requestAnimationFrame } = window;
+  const rect = { left: 500, top: 60, width: 400, height: 325 };
+  const observer = jest.fn(() => ({ observe() {} }));
+  window.IntersectionObserver = window.ResizeObserver = observer;
+  window.matchMedia = () => ({ matches: false, addEventListener() {} });
+  const hero = document.querySelector('.hero');
+  hero.querySelector('.hero-pitch').remove();
+  // Run two identical rotations. Only the second gets a falling piece.
+  function simulate(hit) {
+    document.body.replaceChildren(hero.cloneNode(true));
+    document.querySelector(`input[value="${mode}"]`).checked = true;
+    const canvas = document.querySelector('#data-canvas');
+    canvas.getBoundingClientRect = canvas.parentElement.getBoundingClientRect = () => rect;
+    let next, points;
+    const ctx = {
+      setTransform() {}, clearRect() { points = []; }, beginPath() {}, fill() {},
+      arc(x, y) { points.push([x, y]); }
+    };
+    canvas.getContext = () => ctx;
+    window.requestAnimationFrame = fn => { next = fn; return 1; };
+    jest.isolateModules(() => require('../redesign/editorial/creative'));
+    next(40);
+    if (hit) {
+      const [x, y] = points[Math.floor(points.length / 2)];
+      const piece = { size: 9, life: 1.8, x: x + rect.left, prevX: x + rect.left,
+        prevY: y + rect.top - 24, y: y + rect.top + 24 };
+      canvas.dispatchEvent(new CustomEvent('confetti-frame', { detail: { particles: [piece], t: 0.4 } }));
+      expect(piece.density).toBeGreaterThan(0);
+      expect(piece.density).toBeLessThanOrEqual(1);
+      expect(Number.isFinite(piece.currentX + piece.currentY)).toBe(true);
+    }
+    next(80);
+    const during = points;
+    for (let time = 120; time <= 1480; time += 40) next(time);
+    return { during, after: points };
+  }
+  try {
+    const control = simulate(false);
+    const hit = simulate(true);
+    const distances = hit.during.map(([x, y], i) =>
+      Math.hypot(x - control.during[i][0], y - control.during[i][1]));
+    expect(Math.max(...distances)).toBeGreaterThan(3);
+    expect(distances.filter(d => d > 0).length).toBeLessThan(distances.length / 3);
+    expect(hit.after).toEqual(control.after);
+  } finally {
+    Object.assign(window, { matchMedia, IntersectionObserver, ResizeObserver, requestAnimationFrame });
+  }
+});
+
+test('confetti slows in dense dots, drifts with their motion and accelerates on exit', () => {
+  const { matchMedia, IntersectionObserver, requestAnimationFrame } = window;
+  const ctx = {
+    scale() {}, translate() {}, clearRect() {}, save() {}, restore() {}, rotate() {},
+    beginPath() {}, moveTo() {}, quadraticCurveTo() {}, fill() {}, fillRect() {}
+  };
+  const canvas = jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
+  window.IntersectionObserver = jest.fn(() => ({ observe() {} }));
+  window.matchMedia = () => ({ matches: false });
+  let frame;
+  window.requestAnimationFrame = fn => { frame = fn; return 1; };
+  jest.useFakeTimers({ doNotFake: ['requestAnimationFrame'] });
+  try {
+    jest.isolateModules(() => require('../redesign/editorial/motion/visits'));
+    let hit, free;
+    document.querySelector('#data-canvas').addEventListener('confetti-frame', ({ detail }) => {
+      if (!hit) {
+        [hit, free] = detail.particles;
+        Object.assign(hit, { vx: 0, vy: 450, x: 0, y: 0 });
+        Object.assign(free, hit);
+      }
+      if (detail.t <= 0.2) Object.assign(hit, { density: 1, currentX: 70, currentY: 0 });
+    });
+    document.querySelector('.visit-count').click();
+    frame(0);
+    for (let t = 20; t <= 220; t += 20) frame(t);
+    expect(hit.y).toBeLessThan(free.y / 2);
+    expect(hit.vx).toBeGreaterThan(30);
+    expect(hit.clock).toBeLessThan(free.clock);
+    const exitSpeed = hit.vy;
+    for (let t = 240; t <= 520; t += 20) frame(t);
+    expect(hit.vy).toBeCloseTo(exitSpeed + 620 * 0.3);
+    expect(free.y).toBeCloseTo(450 * 0.52 + 310 * 0.52 ** 2);
+    frame(3250);
+    expect(document.querySelector('.visit-confetti')).toBeNull();
+  } finally {
+    jest.useRealTimers();
+    canvas.mockRestore();
+    Object.assign(window, { matchMedia, IntersectionObserver, requestAnimationFrame });
   }
 });

@@ -126,12 +126,16 @@ setupGroupToggle("#education > h3", "degree-list", "degrees");
     angle = 0,
     morphT = 1;
   const pointer = { x: 0, y: 0, active: false, influence: 0 };
+  let impacts = null;
   var motion = matchMedia("(prefers-reduced-motion:reduce)"),
     rm = motion.matches;
   pointer.influence = 0;
   motion.addEventListener("change", function () {
     rm = motion.matches;
-    if (rm) snap();
+    if (rm) {
+      impacts = null;
+      snap();
+    }
     start();
   });
   var inView = true,
@@ -260,6 +264,7 @@ setupGroupToggle("#education > h3", "degree-list", "degrees");
     }
   }
   function resize() {
+    impacts = null;
     pointer.active = false;
     pointer.influence = 0;
     var r = c.parentElement.getBoundingClientRect();
@@ -275,7 +280,107 @@ setupGroupToggle("#education > h3", "degree-list", "degrees");
       snap();
     }
   }
+  // Keep the spring offsets in screen pixels, independent of the rotating 3D targets.
+  // Index the last painted positions only while confetti crosses the canvas.
+  const cell = 32;
+  function makeImpacts() {
+    return {
+      x: new Float32Array(N), y: new Float32Array(N),
+      vx: new Float32Array(N), vy: new Float32Array(N),
+      flowX: new Float32Array(N), flowY: new Float32Array(N),
+      bins: new Map(), remaining: 0
+    };
+  }
+  c.addEventListener("confetti-frame", ({ detail: { particles, t } }) => {
+    if (rm || !vis || !painted) return;
+    const rect = c.getBoundingClientRect();
+    const stride = Math.ceil(W / cell);
+    for (const p of particles) {
+      if (t >= p.life || p.y <= p.prevY) continue;
+      const ax = p.prevX - rect.left, ay = p.prevY - rect.top;
+      const bx = p.x - rect.left, by = p.y - rect.top;
+      const radius = p.size * 2.4;
+      const left = Math.max(0, Math.min(ax, bx) - radius);
+      const right = Math.min(W, Math.max(ax, bx) + radius);
+      const top = Math.max(0, ay - radius), bottom = Math.min(H, by + radius);
+      if (left >= right || top >= bottom) continue;
+      if (!impacts) impacts = makeImpacts();
+      const { bins, vx, vy, flowX, flowY } = impacts;
+      if (!bins.size) {
+        for (let i = 0; i < N; i++) {
+          const x = sortBuf[i * 4], y = sortBuf[i * 4 + 1];
+          if (x < 0 || x >= W || y < 0 || y >= H) continue;
+          const key = floor(y / cell) * stride + floor(x / cell);
+          if (!bins.has(key)) bins.set(key, []);
+          bins.get(key).push(i);
+        }
+      }
+      // Swept collisions catch fast pieces even between two frames.
+      const dx = bx - ax, dy = by - ay;
+      const length2 = dx * dx + dy * dy, length = Math.sqrt(length2);
+      let mass = 0, currentX = 0, currentY = 0;
+      for (let row = floor(top / cell); row < Math.ceil(bottom / cell); row++) {
+        for (let col = floor(left / cell); col < Math.ceil(right / cell); col++) {
+          const nearby = bins.get(row * stride + col);
+          if (!nearby) continue;
+          for (const i of nearby) {
+            const x = sortBuf[i * 4] - ax, y = sortBuf[i * 4 + 1] - ay;
+            const along = Math.max(0, Math.min(1, (x * dx + y * dy) / length2));
+            const rx = x - dx * along, ry = y - dy * along;
+            const distance2 = rx * rx + ry * ry;
+            if (distance2 >= radius * radius) continue;
+            const distance = Math.sqrt(distance2);
+            const contact = (1 - distance / radius) ** 2;
+            // Return the local current to the paper. More dots on one side
+            // steer it toward a gap, while the dots still take the impact.
+            mass += contact;
+            currentX += contact * (flowX[i] - 140 * rx / radius);
+            currentY += contact * flowY[i];
+            const weight = contact * Math.min(length, 28);
+            const push = 18 / Math.max(distance, 1);
+            vx[i] += weight * (rx * push + 8 * dx / length);
+            vy[i] += weight * (ry * push + 10 * dy / length);
+            impacts.remaining = 1.3;
+          }
+        }
+      }
+      if (mass > 0) {
+        // Account for dot count and projection size on small screens.
+        const reference = radius * radius * N / (W * H);
+        p.density = 1 - Math.exp(-mass / reference);
+        p.currentX = currentX / mass;
+        p.currentY = currentY / mass;
+      }
+    }
+  });
+
+  function stepImpacts(dt) {
+    const { x, y, vx, vy, bins } = impacts;
+    bins.clear();
+    impacts.remaining -= dt;
+    if (impacts.remaining <= 0) {
+      impacts = null;
+      return;
+    }
+    // A stiff grid, loose ring and more buoyant wave. Exact damped spring
+    // integration keeps the rebound consistent across different frame rates.
+    const drag = mode === "structure" ? 9 : mode === "noise" ? 6.5 : 5;
+    const frequency = mode === "structure" ? 19 : mode === "noise" ? 12 : 15;
+    const decay = Math.exp(-drag * dt);
+    const a = decay * cos(frequency * dt), b = decay * sin(frequency * dt) / frequency;
+    const k = drag * drag + frequency * frequency;
+    for (let i = 0; i < N; i++) {
+      const speed2 = vx[i] * vx[i] + vy[i] * vy[i];
+      const limit = speed2 > 600 * 600 ? 600 / Math.sqrt(speed2) : 1;
+      const u = vx[i] * limit, v = vy[i] * limit;
+      vx[i] = (a - drag * b) * u - k * b * x[i];
+      vy[i] = (a - drag * b) * v - k * b * y[i];
+      x[i] = (a + drag * b) * x[i] + b * u;
+      y[i] = (a + drag * b) * y[i] + b * v;
+    }
+  }
   function draw(elapsed = 0) {
+    if (impacts) stepImpacts(elapsed / 1000);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
     if (morphT < 1) {
@@ -321,6 +426,10 @@ setupGroupToggle("#education > h3", "degree-list", "degrees");
         z3 = z2,
         ps = pD / (pD - z3),
         o = i * 4;
+      if (impacts) {
+        impacts.flowX[i] = sortBuf[o];
+        impacts.flowY[i] = sortBuf[o + 1];
+      }
       sortBuf[o] = x3 * ps * sc + cx2;
       sortBuf[o + 1] = y3 * ps * sc + cy2;
       sortBuf[o + 2] = z3;
@@ -353,6 +462,18 @@ setupGroupToggle("#education > h3", "degree-list", "degrees");
           al = Math.min(1, al + falloff * 0.35 * pointer.influence);
         }
       }
+      if (impacts) {
+        sx += impacts.x[i];
+        sy += impacts.y[i];
+        // Measure the actual projected motion, including rotation and recoil.
+        // Bound it so a rapid switch between patterns can't fling the paper.
+        const rate = elapsed ? 1000 / elapsed : 0;
+        impacts.flowX[i] = Math.max(-100, Math.min(100, (sx - impacts.flowX[i]) * rate));
+        impacts.flowY[i] = Math.max(-70, Math.min(70, (sy - impacts.flowY[i]) * rate));
+        al = Math.min(1, al + (Math.abs(impacts.x[i]) + Math.abs(impacts.y[i])) * 0.035);
+      }
+      sortBuf[o] = sx;
+      sortBuf[o + 1] = sy;
       ctx.globalAlpha = al;
       ctx.fillStyle = colors[i];
       ctx.beginPath();
@@ -412,11 +533,13 @@ setupGroupToggle("#education > h3", "degree-list", "degrees");
   new IntersectionObserver(function (e) {
     inView = e[0].isIntersecting;
     vis = inView && !document.hidden;
+    if (!vis) impacts = null;
     if (vis) start();
   }).observe(c);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) {
       vis = false;
+      impacts = null;
     } else {
       vis = inView;
       start();

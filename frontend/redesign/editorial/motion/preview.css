@@ -4,9 +4,9 @@
 .motion-study .name-reveal { min-width: 0; }
 
 .motion-dock {
-  width: 9.5rem;
+  width: 12.5rem;
   height: 44px;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: flex-end;
 }
 .motion-dock > div {
@@ -23,8 +23,13 @@
 }
 .motion-dock > div > div > div,
 .motion-dock .contact-icon { width: 100%; height: 100%; }
-.motion-dock svg { width: 55%; height: 55%; }
-.motion-dock a:focus-visible svg { transform: scale(1.25); }
+/* The mail icon folds in place instead of magnifying with the dock. */
+.motion-dock > div > div:has(.mail-icon) {
+  max-width: 44px;
+  max-height: 44px;
+}
+.motion-dock svg:not(.mail-paper) { width: 55%; height: 55%; }
+.motion-dock a:not(.mail-icon):focus-visible svg { transform: scale(1.25); }
 
 .print-mount {
   grid-row: 1 / span 4;

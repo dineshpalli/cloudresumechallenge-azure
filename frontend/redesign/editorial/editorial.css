@@ -1170,6 +1170,7 @@ dl.compact-list {
 .contact-social {
   display: inline-flex;
   flex-shrink: 0;
+  margin-left: -9px;
   gap: 0.5rem;
 }
 
@@ -1198,6 +1199,10 @@ dl.compact-list {
 
 .contact-icon:is(:hover, :focus-visible) {
   color: var(--apricot);
+}
+
+.mail-paper {
+  pointer-events: none;
 }
 
 @media (max-width: 320px) {

@@ -76,3 +76,53 @@ test('a tap plays once and a second activation restarts the timer', () => {
 test('creative writing still links to the Quora profile', () => {
   expect(document.querySelector('.interests a')).toHaveAttribute('href', 'https://www.quora.com/profile/Dinesh-Palli');
 });
+
+test('mail folds in stages and reverses from the current crease without restarting', () => {
+  const link = document.querySelector('.mail-icon');
+  const flap = link.querySelector('.fold-left');
+  const crease = link.querySelector('.crease');
+  const closed = crease.getAttribute('d');
+  const active = jest.spyOn(link, 'matches').mockReturnValue(true);
+  pointer(link, 'pointerenter');
+  jest.advanceTimersByTime(200);
+  expect(crease.getAttribute('d')).not.toBe(closed);
+  expect(flap).not.toHaveAttribute('d');
+  jest.advanceTimersByTime(390);
+  const midFold = flap.getAttribute('d');
+  expect(midFold).toBeTruthy();
+  expect(midFold).not.toBe(link.querySelector('.fold-right').getAttribute('d'));
+  active.mockReturnValue(false);
+  pointer(link, 'pointerleave');
+  expect(flap).toHaveAttribute('d', midFold);
+  jest.advanceTimersByTime(100);
+  expect(flap.getAttribute('d')).not.toBe(midFold);
+  active.mockReturnValue(true);
+  pointer(link, 'pointerenter');
+  jest.advanceTimersByTime(1200);
+  expect(link.querySelector('.sheet')).toHaveAttribute('transform', 'rotate(45 12 12)');
+  active.mockReturnValue(false);
+  pointer(link, 'pointerleave');
+  jest.advanceTimersByTime(800);
+  expect(crease).toHaveAttribute('d', closed);
+  expect(flap).not.toHaveAttribute('d');
+  expect(jest.getTimerCount()).toBe(0);
+});
+
+test('reduced motion goes straight to the folded plane on keyboard focus', () => {
+  const original = window.matchMedia;
+  window.matchMedia = () => ({ matches: true, addEventListener() {} });
+  try {
+    document.body.innerHTML = new DOMParser().parseFromString(page, 'text/html').body.innerHTML;
+    jest.isolateModules(() => require('../redesign/editorial/easter-eggs'));
+    const link = document.querySelector('.mail-icon');
+    const active = jest.spyOn(link, 'matches').mockReturnValue(true);
+    link.focus();
+    expect(link.querySelector('.sheet')).toHaveAttribute('transform', 'rotate(45 12 12)');
+    active.mockReturnValue(false);
+    link.blur();
+    expect(link.querySelector('.sheet')).not.toHaveAttribute('transform');
+    expect(jest.getTimerCount()).toBe(0);
+  } finally {
+    window.matchMedia = original;
+  }
+});

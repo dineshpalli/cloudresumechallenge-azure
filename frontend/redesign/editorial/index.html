@@ -12,7 +12,7 @@
     <link rel="preload" href="vendor/newsreader.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="vendor/public-sans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="vendor/sage.css" />
-    <link rel="stylesheet" href="editorial.css?v=typing-build" />
+    <link rel="stylesheet" href="editorial.css?v=origami" />
     <link rel="stylesheet" href="easter-eggs.css" />
     <link rel="stylesheet" href="tide-art.css?v=tracking" />
     <link rel="stylesheet" href="tide.css?v=visit-pill3" />
@@ -54,8 +54,26 @@
             Today, as a data engineer, I build pipelines for six German newspaper brands.
           </p>
           <div id="contact" class="contact-links">
-            <a href="mailto:himself@dineshpalli.com" class="contact-link">himself@dineshpalli.com</a>
             <span class="contact-social">
+              <a
+                href="mailto:himself@dineshpalli.com"
+                class="contact-link contact-icon mail-icon"
+                aria-label="Email Dinesh Palli at himself@dineshpalli.com"
+                title="himself@dineshpalli.com"
+              >
+                <svg class="mail-paper" width="26" height="26" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <g class="sheet">
+                    <path class="page" d="M5.75 3.75H18.25Q22.25 3.75 22.25 7.75V16.25Q22.25 20.25 18.25 20.25H5.75Q1.75 20.25 1.75 16.25V7.75Q1.75 3.75 5.75 3.75Z" />
+                    <path class="crease" d="M2.4 6.1L10.2 12Q12 13.35 13.8 12L21.6 6.1" />
+                    <g fill="currentColor" stroke-width="1.25">
+                      <path class="fold-left" />
+                      <path class="fold-right" />
+                    </g>
+                  </g>
+                </svg>
+              </a>
               <!-- LinkedIn and GitHub from Bootstrap Icons v1.13.1 (see bootstrap-icons-license.txt) -->
               <a
                 href="https://www.linkedin.com/in/dineshpalli/"
@@ -1110,17 +1128,17 @@
       </section>
     </main>
 
-    <script src="creative.js?v=typing-build"></script>
-    <script src="easter-eggs.js"></script>
+    <script src="creative.js?v=confetti-drag"></script>
+    <script src="easter-eggs.js?v=origami"></script>
     <script type="module" src="tide-art.js?v=lens2"></script>
     <script type="module" src="coverage.js"></script>
     <script type="module">
       const query = new URLSearchParams(location.search);
-      if (query.has("visits")) await import("./motion/visits.js?v=pill");
+      if (query.has("visits")) await import("./motion/visits.js?v=confetti-drag");
       if (query.has("motion")) {
         const sheet = document.createElement("link");
         sheet.rel = "stylesheet";
-        sheet.href = "motion/preview.css";
+        sheet.href = "motion/preview.css?v=outline-send";
         document.head.append(sheet);
         const preview = await import("./motion/preview.js");
         preview.start();
