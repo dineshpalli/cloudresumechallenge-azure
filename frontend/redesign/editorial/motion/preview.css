@@ -118,7 +118,6 @@
   .motion-study .flow-rule {
     width: 40px;
     height: 40px;
-    margin-left: 0.25rem;
   }
   /* Rotate only after layout so the SVG endpoints stay in local coordinates. */
   .wire svg { transform: rotate(90deg); }
