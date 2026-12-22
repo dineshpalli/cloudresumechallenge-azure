@@ -16,7 +16,7 @@
     <link rel="preload" href="vendor/newsreader.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="vendor/public-sans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="vendor/sage.css" />
-    <link rel="stylesheet" href="editorial.css?v=mobile-layout" />
+    <link rel="stylesheet" href="editorial.css?v=flow-alignment" />
     <link rel="stylesheet" href="easter-eggs.css" />
     <link rel="stylesheet" href="tide-art.css?v=tracking" />
     <link rel="stylesheet" href="tide.css?v=live-visits" />
@@ -1157,7 +1157,7 @@
       if (homepage || query.has("motion")) {
         const sheet = document.createElement("link");
         sheet.rel = "stylesheet";
-        sheet.href = "motion/preview.css?v=outline-send";
+        sheet.href = "motion/preview.css?v=flow-alignment";
         document.head.append(sheet);
         const preview = await import("./motion/preview.js");
         preview.start();
