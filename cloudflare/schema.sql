@@ -12,3 +12,11 @@ CREATE TABLE IF NOT EXISTS visit_limits (
   hits INTEGER NOT NULL,
   PRIMARY KEY (minute, token)
 ) WITHOUT ROWID;
+
+-- Only the scheduled Worker writes this row. The visitor counter is independent.
+CREATE TABLE IF NOT EXISTS github_activity (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  refreshed_at TEXT NOT NULL,
+  site_cache TEXT NOT NULL,
+  payload TEXT NOT NULL
+);
