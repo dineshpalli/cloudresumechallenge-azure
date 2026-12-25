@@ -1,0 +1,16 @@
+{
+  "name": "dinesh-palli-activity",
+  "main": "./worker.mjs",
+  "build": {"command":"node baseline.mjs"},
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": ["15 0 * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dinesh-palli-visits",
+      "database_id": "21a5e7ed-8561-407b-80f0-f854e2c39d2f"
+    }
+  ]
+}

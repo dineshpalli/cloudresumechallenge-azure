@@ -1,0 +1,117 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {sync} from './sync.mjs';
+import {onRequest} from '../functions/api/activity.js';
+
+const iso=time=>new Date(time).toISOString().slice(0,10);
+const today=Date.parse('2024-02-29T00:15:00Z');
+const baseline={head:'seed',days:{},mine:[]};
+function database(){
+  const raw=new DatabaseSync(':memory:');
+  raw.exec(readFileSync(new URL('../schema.sql',import.meta.url),'utf8'));
+  return {prepare(sql){
+    const stmt=raw.prepare(sql);
+    return {first:()=>stmt.get(), bind:(...values)=>({run:()=>stmt.run(...values)})};
+  }};
+}
+function mock(){
+  const repo={id:'private-name',isPrivate:true,refs:{pageInfo:{},nodes:[
+    {target:{oid:'secret-tip',committedDate:'2024-02-29T00:01:00Z'}}]}};
+  const period=(start,end)=>{
+    const contributionDays=[];
+    let totalContributions=0;
+    for(let d=Date.parse(start);d<=Date.parse(end);d+=86400000){
+      const contributionCount=iso(d)==='2024-02-29'?3:0;
+      totalContributions+=contributionCount;
+      contributionDays.push({date:iso(d),contributionCount});
+    }
+    return {contributionCalendar:{totalContributions,weeks:[{contributionDays}]},commitContributionsByRepository:[]};
+  };
+  return {
+    graphql(q,v){
+      if(!v.author) return {repository:{ref:{target:{oid:'new-tip'}}},viewer:{
+        id:'me',login:'dineshpalli',repositories:{pageInfo:{},nodes:[repo]},
+        earlier:period(v.start,v.middle),later:period(v.next,v.end),
+      }};
+      const item={oid:'private-sha',authoredDate:'2024-02-29T00:01:00Z',additions:7,deletions:3,parents:{totalCount:1}};
+      const next=!q.includes('next-page');
+      return {r0:{object:{history:{pageInfo:{hasNextPage:next,endCursor:'next-page'},
+        nodes:next?[item,{...item,oid:'merge',parents:{totalCount:2}}]:[item,{...item,oid:'site-sha'}]}}}};
+    },
+    get(path) {
+      if(path.startsWith('/compare/'))return {status:'ahead',total_commits:1,commits:[{sha:'site-sha',parents:[{}]}]};
+      return {commit:{author:{date:'2024-02-29T00:02:00Z',name:'Dinesh Palli'}},
+        stats:{additions:9,deletions:4},files:[{filename:'app.js',additions:3,deletions:1},
+          {filename:'vendor/test.js',additions:6,deletions:3}]};
+    },
+  };
+}
+
+test('rolling window, pagination, duplicate commits, cached website and read-only public response',async()=>{
+  const db=database();
+  const read=(method='GET')=>onRequest({env:{DB:db},request:new Request('https://example.test/api/activity',{method})});
+  assert.equal((await read()).status,503);
+  const api=mock();
+  const data=await sync(db,api,baseline,today);
+  assert.deepEqual(data.totals,{'2024-02-29':3});
+  assert.deepEqual(data.changes,{'2024-02-29':{added:16,removed:7}});
+  assert.deepEqual(data.siteDays,[{date:'2024-02-29',commits:1,added:3,removed:1}]);
+  api.get=()=>assert.fail('Unchanged site should use cache');
+  await sync(db,api,baseline,today);
+  assert.equal((await read('POST')).status,405);
+  const res=await read();
+  assert.equal(res.status,200);
+  assert.deepEqual(await res.json(),data);
+  assert.doesNotMatch(JSON.stringify(data),/private|sha|tip/);
+  const tomorrow=await sync(db,api,baseline,today+86400000);
+  assert.equal(tomorrow.asOf,'2024-03-01');
+  await sync(db,api,baseline,today);
+  assert.deepEqual(await (await read()).json(),tomorrow);
+  assert.equal(db.prepare('SELECT total FROM visits').first().total,1082);
+});
+
+test('failures and partial results leave last successful data untouched',async()=>{
+  const db=database();
+  const run=api=>sync(db,api,baseline,today+86400000);
+  const prior=await sync(db,mock(),baseline,today);
+  for(const damage of [
+    d=>{d.viewer.login='other';},
+    d=>{d.viewer.repositories.nodes=[];},
+    d=>{d.viewer.earlier.contributionCalendar.weeks[0].contributionDays.pop();},
+    d=>{d.viewer.later.contributionCalendar.totalContributions++;},
+    d=>{d.viewer.repositories.pageInfo.hasNextPage=true;},
+    ()=>{throw Error('Network unavailable');},
+  ]){
+    const api=mock(), original=api.graphql;
+    api.graphql=(q,v)=>{const d=original(q,v);damage(d);return d;};
+    await assert.rejects(run(api));
+    assert.deepEqual(JSON.parse(db.prepare('SELECT payload FROM github_activity').first().payload),prior);
+  }
+});
+
+test('daily scheduled handler writes data, has no public trigger and requires a secret', async t=>{
+  const config=JSON.parse(readFileSync(new URL('./wrangler.jsonc',import.meta.url)));
+  assert.deepEqual(config.triggers.crons,['15 0 * * *']);
+  assert.equal(config.workers_dev,false);
+  const worker=(await import('./worker.mjs')).default;
+  const seed=JSON.parse(readFileSync(new URL('./baseline.json',import.meta.url)));
+  const DB=database();
+  const event={scheduledTime:today};
+  assert.equal(worker.fetch,undefined);
+  await assert.rejects(worker.scheduled(event,{DB}),/Missing GitHub/);
+  const api=mock();
+  t.mock.method(globalThis,'fetch',async(url,options)=>{
+    assert.equal(url,'https://api.github.com/graphql');
+    assert.equal(options.headers.Authorization,'Bearer mock-only');
+    const {query,variables}=JSON.parse(options.body);
+    const data=api.graphql(query,variables);
+    if(data.repository) data.repository.ref.target.oid=seed.head;
+    return Response.json({data});
+  });
+  await worker.scheduled(event,{DB,GITHUB_TOKEN:'mock-only'});
+  const stored=DB.prepare('SELECT payload FROM github_activity').first().payload;
+  assert.equal(JSON.parse(stored).asOf,'2024-02-29');
+  assert(!stored.includes('mock-only'));
+});
