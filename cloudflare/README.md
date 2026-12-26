@@ -75,7 +75,7 @@ snapshot the portfolio displays its original closing section.
 The all-repositories calendar covers the most recent 366 UTC dates. GitHub
 provides contribution counts. Line totals count additions and deletions
 across accessible branches, skipping merges and repeated commit IDs.
-The website view keeps all of main's history and counts source files only.
+The separate website history keeps all of main's history and counts source files only.
 The Worker caches the public website history separately from the public
 API payload. It does not persist private commit IDs, names or messages.
 
@@ -86,8 +86,9 @@ Install the Wrangler CLI on PATH. From `cloudflare/` run:
 
 ```sh
 node activity/baseline.mjs
-node --test activity/sync.test.mjs
+node --test activity/*.test.mjs laptop/*.test.mjs
 wrangler d1 execute DB --local --file=schema.sql
+wrangler d1 execute DB --local --file=activity/archive.sql
 node activity/local.mjs
 node build.mjs
 wrangler pages dev --ip 127.0.0.1 --port 8897 --binding VISIT_RATE_KEY=local-test-only
@@ -113,3 +114,94 @@ and confirm `/api/activity` returns the expected date and totals. No daily
 Pages deployment is needed. If a collection exceeds 100 repositories,
 100 branches per repository or the Worker request budget, the job fails
 closed. Check the Worker logs and update the collector before retrying.
+
+## Private daily archive
+
+The graph uses rolling snapshots covering 366 UTC dates. Separately, D1
+keeps `activity_daily` with no expiry. Its primary key is (platform, day).
+It contains only the platform, date, contribution count (commits for
+Bitbucket), added lines and removed lines. A date with line changes but no
+GitHub calendar credit is included. Inactive dates take no space.
+
+The migration seeds the archive from both current snapshots. D1 triggers
+then record each successful snapshot write in the same transaction. Each
+date reported again gets its updated counts. Missing dates, including those
+that age out of the window, retain their last recorded values. The archive
+is a daily aggregate, not a version history of every prior count. The Pages
+function does not read the archive.
+
+On a new installation, apply `schema.sql` first. From `cloudflare/` use
+the following commands with the correct D1 binding, a current origin/main,
+the personal GitHub CLI login and the local clone configuration below.
+
+```sh
+wrangler d1 execute DB --remote --command="$(sed '/^--/d' activity/archive.sql)"
+node activity/baseline.mjs
+node activity/backfill.mjs --preview
+node activity/backfill.mjs --publish
+```
+
+The import reads all accessible GitHub calendar windows back to account
+creation and the available branch histories. It fills missing dates only.
+It can be rerun after an interruption or a gap longer than the rolling
+window. It cannot recover inaccessible commits or data never collected.
+To check the earliest retained dates and totals, run this query in D1.
+
+```sql
+SELECT platform, min(day), max(day), count(*) AS dates,
+       sum(contributions), sum(added + removed) AS lines_changed
+FROM activity_daily GROUP BY platform;
+```
+
+## Bitbucket activity from local clones
+
+The Mac counts commits reachable from every local branch and every remote
+tracking branch in the configured clones, including branches never pushed
+or checked out in the current worktree. It reads existing refs without
+fetching. Fetch normally to include new remote work. It matches exact
+author emails and counts each commit hash once across all clones. Merge
+commits, working tree changes, stashes and tag-only history are excluded.
+Rebases and squashes can create distinct hashes for equivalent changes.
+Binary changes count towards commits but add no lines.
+
+The `bitbucket_activity` table holds one rolling snapshot covering today
+and the preceding 365 UTC dates by author date. Each row inside the JSON
+contains only a date, commit count, added lines and removed lines. A newer
+complete snapshot replaces the previous one. Deleting the last branch
+containing a commit can remove it from the next count. If the Mac is
+offline or the refresh fails, the last saved snapshot remains in D1.
+The Pages API filters the snapshot to the GitHub calendar window. Deploying
+the updated Pages app makes those daily numbers public. The combined view
+adds Bitbucket commits to GitHub contributions, counting overlapping
+active dates once.
+
+### Mac setup
+
+Use Node 24, Git, Wrangler 4 with an existing Cloudflare login and a full
+clone for each source. Apply the table in `schema.sql` before publishing.
+Keep `~/.config/portfolio-activity/sources.json` private (mode 600).
+For example, use the following structure with absolute clone paths.
+
+```json
+{"repos":["/absolute/path/to/clone"],"emails":["me@example.org"]}
+```
+
+From `cloudflare/`, run `node laptop/sync.mjs --preview` for totals only.
+Run `node laptop/sync.mjs --publish` to write the aggregate directly
+through Wrangler. The job needs no Bitbucket token or public upload route.
+
+The installed job runs a private copy of `laptop/{agent,collect,sync}.mjs`,
+`activity/bitbucket.mjs` and `wrangler.jsonc` under
+`~/.config/portfolio-activity/` with the same directory structure.
+Refresh these copies after changes. With the intended Git and Wrangler on
+PATH, run `node laptop/agent.mjs` from that copy and save the output to
+`~/Library/LaunchAgents/com.dineshpalli.activity.plist`. Recreate the plist
+when Node, Git, Wrangler or the Wrangler config directory moves.
+
+Load with `launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.dineshpalli.activity.plist`.
+The job runs at login and daily at 18:00 local time. Check
+`~/.config/portfolio-activity/last-run.txt` for the latest step and
+`launchctl print "gui/$(id -u)/com.dineshpalli.activity"` for exit status.
+To stop, run `launchctl bootout "gui/$(id -u)/com.dineshpalli.activity"`
+and move the plist out of LaunchAgents. Do this when access ends, as an
+existing clone remains readable offline.

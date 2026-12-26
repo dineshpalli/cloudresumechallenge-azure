@@ -9,7 +9,7 @@ const repoFields=`id isPrivate refs(refPrefix:"refs/heads/",first:100){
 const profile=`query($start:DateTime!, $middle:DateTime!, $next:DateTime!, $end:DateTime!) {
   repository(owner:"dineshpalli", name:"cloudresumechallenge-azure"){ref(qualifiedName:"refs/heads/main"){target{oid}}}
   viewer {
-    id login
+    id login createdAt
     repositories(first:100, affiliations:[OWNER,COLLABORATOR,ORGANIZATION_MEMBER]){
       pageInfo{hasNextPage} nodes{...Repo}
     }
@@ -44,7 +44,7 @@ export function calendarTotals(periods, since, asOf) {
   return totals;
 }
 
-async function lineTotals(graphql,viewer,periods,site,since,asOf,end) {
+export async function lineTotals(graphql,viewer,periods,site,since,asOf,end) {
   const repos=new Map(viewer.repositories.nodes.map(repo=>[repo.id,repo]));
   for(const period of periods) {
     for(const {repository:r} of period.commitContributionsByRepository) repos.set(r.id,r);
@@ -100,7 +100,7 @@ async function lineTotals(graphql,viewer,periods,site,since,asOf,end) {
   return changes;
 }
 
-export async function collect(api,site,now) {
+export async function calendarWindow(api,now) {
   const asOf=day(now);
   const midnight=Date.parse(asOf);
   const since=day(midnight-365*dayMs);
@@ -112,6 +112,11 @@ export async function collect(api,site,now) {
   if(viewer.login!=='dineshpalli') throw Error('Unexpected account');
   const periods=[viewer.earlier,viewer.later];
   const totals=calendarTotals(periods,since,asOf);
+  return {viewer,repository,periods,totals,since,asOf,end};
+}
+
+export async function collect(api,site,now) {
+  const {viewer,repository,periods,totals,since,asOf,end}=await calendarWindow(api,now);
   await refreshSite(api.get,site,repository.ref.target.oid,since);
   const changes=await lineTotals(api.graphql,viewer,periods,site,since,asOf,end);
   const siteDays=Object.values(site.days).sort((a,b)=>a.date.localeCompare(b.date));
