@@ -105,7 +105,7 @@ A failed run keeps the prior snapshot. If it goes stale, check the Worker logs, 
 
 This optional collector reads existing local Git history. It never fetches, checks out, commits or pushes. It needs no Bitbucket API token. Each path must be the root of a full clone with a Bitbucket Cloud `origin`.
 
-- It matches exact author emails across all local and remote-tracking branches. Unpushed commits count. Remote changes appear after you fetch them yourself.
+- It matches exact author emails across all local and remote-tracking branches, using either the original address or its `.mailmap` alias. Unpushed commits count. Remote changes appear after you fetch them yourself.
 - It counts each commit hash once across all configured clones. Rebases and squashes can give equivalent changes different hashes.
 - It skips merges, uncommitted changes, stashes and tag-only history. Binary changes count towards commits but add no lines.
 
@@ -209,6 +209,8 @@ curl -fsS https://your-pages-project.pages.dev/api/visits
 | Bitbucket upload | A recent `collected_utc`. The API includes `bitbucket` only when a valid snapshot overlaps the GitHub window. GitHub alone can render the graph. |
 | Website | After up to five minutes of caching, reload `/#activity`. Switch the metric and inspect a known day. Compare its platform breakdown with the API's `totals`, `changes` and `bitbucket` fields. |
 | Visitor counter | `GET /api/visits` reads the total without adding a visit. |
+
+The public calendar shows the last successful sync time for each source in UTC. The API returns `refreshedAt` for GitHub and `bitbucketRefreshedAt` to the minute for a valid Bitbucket snapshot. The calendar marks snapshots older than 36 hours as delayed. A partial day may still gain activity on a later sync.
 
 For a custom domain, use the same hostname in the visit allowlist. If you also use redirect-only projects, publish the portfolio only to the canonical project. A 301 redirect that includes versioned deployments also redirects previews. Use local Wrangler for those previews.
 

@@ -1,10 +1,10 @@
 import {execFileSync} from 'node:child_process';
 
 const DAY = 86400000;
-function git(cwd, args) {
+function git(cwd, args, input) {
   // Ignore inherited Git overrides. A partial clone must never lazy-fetch.
   return execFileSync('git', ['--no-replace-objects', '-c', 'core.fsmonitor=false', ...args], {
-    cwd, encoding:'utf8', stdio:['ignore','pipe','ignore'], maxBuffer:64*1024*1024,
+    cwd, input, encoding:'utf8', stdio:[input?'pipe':'ignore','pipe','ignore'], maxBuffer:64*1024*1024,
     env:{PATH:process.env.PATH, HOME:process.env.HOME, LC_ALL:'C',
       GIT_NO_LAZY_FETCH:'1', GIT_TERMINAL_PROMPT:'0', GIT_OPTIONAL_LOCKS:'0'},
   });
@@ -24,21 +24,31 @@ export function collect(repos, emails, now=Date.now(), {fullHistory=false}={}) {
       if (!/^(?:https:\/\/(?:[^/]+@)?bitbucket\.org\/|(?:ssh:\/\/)?git@(?:ssh\.)?bitbucket\.org[:/])/.test(remote)) throw Error();
       const refs = git(repo,['for-each-ref','--count=1','--format=%(refname)','refs/heads/','refs/remotes/']);
       if (!refs.trim()) throw Error();
-      const log = git(repo, ['log','--branches','--remotes','--no-merges','--numstat','-z','--find-renames',
-        '--no-ext-diff','--no-textconv','--no-color','--no-show-signature','--root','--fixed-strings',
-        ...emails.map(email=>'--author=<'+email+'>'), '--format=%x01%H %at %ae']);
+      // Git's --author filter can hide the original address under .mailmap.
+      // Match either identity, then compute diffs only for the selected commits.
+      const authors = git(repo, ['log','--branches','--remotes','--no-merges','--no-show-signature',
+        '--no-patch','-z','--format=%H%x00%at%x00%ae%x00%aE']).split('\0');
+      const hashes = [];
+      for (let k=0; k<authors.length-1; k+=4) {
+        const [hash,seconds,raw,mapped] = authors.slice(k,k+4);
+        const ms = Number(seconds)*1000;
+        if (seen.has(hash) || ms < start || ms > now) continue;
+        if (!emails.includes(raw) && !emails.includes(mapped)) continue;
+        seen.add(hash);
+        hashes.push(hash);
+      }
+      if (!hashes.length) continue;
+      const log = git(repo, ['log','--no-walk=unsorted','--stdin','--numstat','-z','--find-renames',
+        '--no-ext-diff','--no-textconv','--no-color','--no-show-signature','--root',
+        '--format=%x01%at'], hashes.join('\n')+'\n');
       const tokens = log.split('\0');
       let current;
       for (let j=0; j<tokens.length; j++) {
         const part = tokens[j].replace(/^\n+/, '');
         if (!part) continue;
-        const header = /^\x01([a-f0-9]{40,64}) (-?\d+) (.*)$/.exec(part);
+        const header = /^\x01(-?\d+)$/.exec(part);
         if (header) {
-          current = null;
-          const [,hash,seconds,email] = header;
-          const ms = Number(seconds)*1000;
-          if (!emails.includes(email) || seen.has(hash) || ms < start || ms > now) continue;
-          seen.add(hash);
+          const ms = Number(header[1])*1000;
           const date = new Date(ms).toISOString().slice(0,10);
           current = days.get(date) ?? {date,commits:0,added:0,removed:0};
           current.commits++;

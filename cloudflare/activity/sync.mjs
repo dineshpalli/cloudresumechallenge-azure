@@ -115,9 +115,9 @@ export async function calendarWindow(api,now) {
   return {viewer,repository,periods,totals,since,asOf,end};
 }
 
-export async function collect(api,site,now) {
+export async function collect(api,site,now,baseline) {
   const {viewer,repository,periods,totals,since,asOf,end}=await calendarWindow(api,now);
-  await refreshSite(api.get,site,repository.ref.target.oid,since);
+  await refreshSite(api.get,site,repository.ref.target.oid,since,baseline);
   const changes=await lineTotals(api.graphql,viewer,periods,site,since,asOf,end);
   const siteDays=Object.values(site.days).sort((a,b)=>a.date.localeCompare(b.date));
   return {asOf,totals,changes,siteDays,refreshedAt:end};
@@ -130,8 +130,12 @@ export const saveSql=`INSERT INTO github_activity(id, refreshed_at, payload, sit
 
 export async function sync(db,api,baseline,now) {
   const previous=await db.prepare("SELECT site_cache FROM github_activity WHERE id = 1").first();
-  const site=previous ? JSON.parse(previous.site_cache) : structuredClone(baseline);
-  const data=await collect(api,site,now);
+  const cached=previous && JSON.parse(previous.site_cache);
+  // Only extend checkpoints derived from this build's UTC baseline.
+  // Legacy caches lack baselineHead and used local dates for some commits.
+  const site=cached?.baselineHead===baseline.head ? cached : structuredClone(baseline);
+  site.baselineHead=baseline.head;
+  const data=await collect(api,site,now,baseline);
   // One conditional write. A failed or delayed run cannot replace fresher data.
   await db.prepare(saveSql).bind(data.refreshedAt,JSON.stringify(data),JSON.stringify(site)).run();
   return data;

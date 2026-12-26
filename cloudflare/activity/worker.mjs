@@ -14,7 +14,7 @@ function github(token){
         Accept:'application/vnd.github+json','Content-Type':'application/json'},
       body:body && JSON.stringify(body),
     });
-    if(!result.ok) throw Error('GitHub request failed ('+result.status+')');
+    if(!result.ok) throw Object.assign(Error('GitHub request failed ('+result.status+')'),{status:result.status});
     return result.json();
   }
   return {

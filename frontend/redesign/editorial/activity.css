@@ -57,6 +57,8 @@ button.history-day:is(:hover,:focus-visible,.chosen) {
   outline:1.5px solid white; outline-offset:1px; transform:scale(1.06);
 }
 .history-foot { margin-top:.5rem; flex-wrap:wrap; line-height:1.4 }
+.history-meta { display:grid; justify-items:end; font-size:.75rem; gap:.1rem }
+#history-updated { text-wrap:balance }
 .history-scale { flex-shrink:0; gap:4px; font-size:.75rem }
 .history-scale i { width:12px; border-radius:2px }
 .history-scale i:first-child { margin-left:4px }
@@ -77,6 +79,7 @@ button.history-day:is(:hover,:focus-visible,.chosen) {
   .history-intro h2 {font-size:clamp(1.65rem,6.25vw,2.15rem)}
   .history-switch button { padding:.48rem .8rem }
   #history-detail { flex:auto }
+  .history-meta { justify-items:start }
   .history-foot {
     flex-direction:column; align-items:start; font-size:.75rem;
     position:sticky; bottom:0;
@@ -87,20 +90,25 @@ button.history-day:is(:hover,:focus-visible,.chosen) {
   .history-day { scroll-margin-block:5rem }
 }
 .history-map {
-  display:grid; grid-template-columns:2.3rem minmax(0,1fr);
+  container-type:inline-size;
+  --labels:2.3rem;
+  --gap:.3rem;
+  --min-grid:30rem;
+  display:grid; grid-template-columns:var(--labels) minmax(0,1fr);
   --space:clamp(2px,.21vw,4px);
-  align-items:stretch; gap:.3rem; line-height:1; font-size:.75rem;
+  align-items:start; gap:var(--gap); line-height:1; font-size:.75rem;
 }
 .week-scroll { min-width:0; overflow-x:auto; scrollbar-width:thin; scrollbar-color:#40617b transparent }
 .week-grid,.weekday-labels {
-  display:grid; grid-template-rows:1.1rem repeat(7,1fr); align-items:center;
+  /* Match the square width even when the weekday text is taller than a cell. */
+  --grid-width:max(var(--min-grid), 100cqi - var(--labels) - var(--gap));
+  --cell:calc((var(--grid-width) - 6px - (var(--weeks) - 1)*var(--space)) / var(--weeks));
+  display:grid; grid-template-rows:1.1rem repeat(7,var(--cell)); align-items:center;
   gap:var(--space); padding:3px;
 }
-.week-grid { min-width:30rem; grid-template-columns:repeat(var(--weeks),minmax(0,1fr)) }
+.week-grid { min-width:var(--min-grid); grid-template-columns:repeat(var(--weeks),minmax(0,1fr)) }
 .week-month { grid-row:1; align-self:start }
 
 @media (max-width:580px) {
-  .week-grid {min-width:44rem}
-  .history-map {--space:3px}
-  .weekday-labels {align-self:start;grid-template-rows:1.1rem repeat(7,calc((44rem - 6px - (var(--weeks,53) - 1)*3px) / var(--weeks,53)))}
+  .history-map {--space:3px; --min-grid:44rem}
 }

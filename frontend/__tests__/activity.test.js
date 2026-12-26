@@ -64,3 +64,46 @@ test('GitHub alone still works when Bitbucket and website history are unavailabl
   expect(day).toHaveAccessibleName(/GitHub · 2 contributions/);
   expect(day).not.toHaveAccessibleName(/Bitbucket/);
 });
+
+test('a pinned day and calendar position survive both metric buttons and repeat clicks',async()=>{
+  await setup(combined);
+  const scroll=document.querySelector('.week-scroll');
+  const day=document.querySelector('.history-day');
+  const detail=document.querySelector('#history-detail');
+  const modes=document.querySelectorAll('.metric button');
+  scroll.scrollLeft=8;
+  day.focus();
+  day.click();
+  const original=detail.textContent;
+  for(const mode of [modes[0],modes[1],modes[1],modes[0]]){
+    mode.focus();
+    mode.click();
+    expect(document.querySelector('.chosen')).toBe(day);
+    expect(day.tabIndex).toBe(0);
+    expect(scroll.scrollLeft).toBe(8);
+    expect(detail.textContent).toBe(day.getAttribute('aria-label'));
+    expect(detail.textContent.includes('added')).toBe(mode.dataset.metric==='lines');
+  }
+  expect(detail.textContent).toBe(original);
+});
+
+test('both cutoffs are shown, stale data and days with missing coverage are identified',async()=>{
+  const clock=jest.spyOn(Date,'now').mockReturnValue(Date.parse('2026-03-19T15:00:00Z'));
+  try {
+    await setup({...data,refreshedAt:'2026-03-19T00:15:00Z',bitbucketRefreshedAt:'2026-03-17T00:00:00Z',
+      bitbucket:[{date:'2026-03-17',commits:2,added:4,removed:1}]});
+    const status=document.querySelector('#history-updated');
+    expect(status).toHaveTextContent(/Last sync \(UTC\) · GitHub 19 Mar,? 00:15 · Bitbucket 17 Mar,? 00:00 \(delayed\)/);
+    const days=[...document.querySelectorAll('.history-day')];
+    for(const mode of document.querySelectorAll('.metric button')){
+      mode.click();
+      expect(days.at(-1)).toHaveAccessibleName(/Partial day.*Bitbucket · pending/s);
+      expect(days.at(-3)).toHaveAccessibleName(/Partial day.*Bitbucket · 2 commits/s);
+      expect(days.at(-4)).not.toHaveAccessibleName(/Partial day/);
+    }
+    await setup({...data,refreshedAt:'2026-03-19T00:15:00Z',bitbucketRefreshedAt:'2026-03-20T01:00:00Z'});
+    expect(document.querySelector('.history-day')).toHaveAccessibleName(/Bitbucket · outside snapshot/);
+    await setup({...data,refreshedAt:'2026-03-16T00:15:00Z'});
+    expect(document.querySelector('#history-updated')).toHaveTextContent(/GitHub .*delayed.*Bitbucket unavailable/);
+  } finally {clock.mockRestore();}
+});

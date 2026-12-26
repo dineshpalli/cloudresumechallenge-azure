@@ -138,3 +138,44 @@ test('daily scheduled handler writes data, has no public trigger and requires a 
   assert.equal(JSON.parse(stored).asOf,'2024-02-29');
   assert(!stored.includes('mock-only'));
 });
+
+test('a rebuilt baseline supersedes a stale or pre-UTC D1 checkpoint',async()=>{
+  for(const baselineHead of [undefined,'old-base']){
+    const db=database();
+    const stale={head:'abandoned',baselineHead,days:{bad:{date:'2024-02-28'}},mine:[]};
+    db.prepare('INSERT INTO github_activity VALUES(1,?,?,?)').bind('2024-02-28','{}',JSON.stringify(stale)).run();
+    const api=mock(), original=api.get;
+    api.get=path=>{
+      if(path.startsWith('/compare/')) assert.equal(path,'/compare/seed...new-tip');
+      return original(path);
+    };
+    const data=await sync(db,api,baseline,today);
+    assert.deepEqual(data.siteDays,[{date:'2024-02-29',commits:1,added:3,removed:1}]);
+    assert.equal(JSON.parse(db.prepare('SELECT site_cache FROM github_activity').first().site_cache).baselineHead,'seed');
+  }
+});
+
+test('divergent or missing cached heads retry once from the bundled seed, without partial writes',async()=>{
+  const db=database();
+  await sync(db,mock(),baseline,today);
+  const api=mock(), original=api.graphql, get=api.get;
+  api.graphql=(q,v)=>{
+    const data=original(q,v);
+    if(data.repository) data.repository.ref.target.oid='rewritten';
+    return data;
+  };
+  const saved=()=>db.prepare('SELECT payload,site_cache FROM github_activity').first();
+  const prior=saved();
+  const calls=[];
+  api.get=path=>{calls.push(path);return {status:'diverged',commits:[],total_commits:0};};
+  await assert.rejects(sync(db,api,baseline,today+1000),/Rebuild/);
+  assert.deepEqual(calls,['/compare/new-tip...rewritten','/compare/seed...rewritten']);
+  assert.deepEqual(saved(),prior);
+  api.get=path=>{
+    if(path.startsWith('/compare/new-tip')) throw Object.assign(Error('Gone'),{status:404});
+    return get(path);
+  };
+  const recovered=await sync(db,api,baseline,today+2000);
+  assert.deepEqual(recovered.siteDays,JSON.parse(prior.payload).siteDays);
+  assert.equal(JSON.parse(saved().site_cache).head,'rewritten');
+});
