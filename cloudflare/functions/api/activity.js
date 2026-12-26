@@ -27,6 +27,8 @@ export async function onRequest({request, env}) {
           const end = Date.parse(data.asOf);
           const days = rows.filter(({date}) =>
             Date.parse(date) >= end - 365 * 86400000 && Date.parse(date) <= end);
+          // Expose only the minute shown on the calendar.
+          data.bitbucketRefreshedAt = new Date(Math.floor(work.collected_at/60000)*60000).toISOString();
           if (days.length) data.bitbucket = days;
         }
       } catch {

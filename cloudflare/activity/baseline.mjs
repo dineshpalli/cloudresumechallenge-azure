@@ -9,7 +9,7 @@ const git=(...args)=>execFileSync('git',args,{
 }).trimEnd();
 if(git('rev-parse','--is-shallow-repository')!=='false') throw Error('Full portfolio history required');
 const head=git('rev-parse','--verify','refs/remotes/origin/main');
-const site={head,days:{},mine:[]};
+const site={head,baselineHead:head,days:{},mine:[]};
 const log=git('log','--no-merges','--numstat','--find-renames','--format=@%H %aI %an',head);
 for(const entry of log.split(/^@/m).slice(1)) {
   const [header,...files]=entry.split('\n');
@@ -27,6 +27,6 @@ for(const entry of log.split(/^@/m).slice(1)) {
       commit.sourceRemoved+=Number(d);
     }
   }
-  addSiteCommit(site,stamp.slice(0,10),commit);
+  addSiteCommit(site,commit);
 }
 writeFileSync(new URL('./baseline.json',import.meta.url),JSON.stringify(site));

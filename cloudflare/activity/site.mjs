@@ -2,7 +2,8 @@ export const isSource = path =>
   /\.(js|jsx|mjs|css|html|py|tf|sql)$/i.test(path) &&
   !/(^|\/)(archive|checkpoints|vendor|node_modules)\/|\.min\.|\/motion\/preview\.js$/.test(path);
 
-export function addSiteCommit(site, day, commit) {
+export function addSiteCommit(site, commit) {
+  const day = commit.date;
   const row = site.days[day] ??= {date:day, commits:0, added:0, removed:0};
   row.commits++;
   row.added += commit.sourceAdded;
@@ -15,17 +16,27 @@ export function addSiteCommit(site, day, commit) {
 
 // Only the public portfolio's main branch needs file-level statistics.
 // Start from the last successful checkpoint, never from a partial refresh.
-export async function refreshSite(get, site, head, since) {
+export async function refreshSite(get, site, head, since, baseline) {
   if (site.head !== head) {
-    const diff = await get('/compare/'+site.head+'...'+head);
-    if (diff.status !== 'ahead' || diff.total_commits !== diff.commits.length) {
+    let diff;
+    try {
+      diff = await get('/compare/'+site.head+'...'+head);
+    } catch (error) {
+      // GitHub may no longer know the cached commit after a history rewrite.
+      if (![404,422].includes(error.status)) throw error;
+    }
+    if (diff?.status !== 'ahead' || diff.total_commits !== diff.commits.length) {
+      if (baseline && baseline.head !== site.head) {
+        Object.assign(site, structuredClone(baseline));
+        return refreshSite(get, site, head, since);
+      }
       throw Error('Rebuild portfolio baseline from current main');
     }
     for (const {sha, parents} of diff.commits) {
       if (parents.length > 1) continue;
       const change = await get('/commits/'+sha+'?per_page=100');
       const commit = {
-        oid:sha, date:change.commit.author.date.slice(0,10),
+        oid:sha, date:new Date(change.commit.author.date).toISOString().slice(0,10),
         mine:change.author?.login === 'dineshpalli' || change.commit.author.name === 'Dinesh Palli',
         additions:change.stats.additions, deletions:change.stats.deletions,
         sourceAdded:0, sourceRemoved:0,
@@ -41,7 +52,7 @@ export async function refreshSite(get, site, head, since) {
         if (page > 30) throw Error('Portfolio change too large');
         files = (await get('/commits/'+sha+'?per_page=100&page='+page)).files;
       }
-      addSiteCommit(site,commit.date,commit);
+      addSiteCommit(site,commit);
     }
     site.head=head;
   }

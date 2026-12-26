@@ -53,6 +53,11 @@ test('local and remote branches, exact aliases, UTC, merges, renames, duplicate 
     {date:'2023-01-01',commits:1,added:1,removed:0},
     {date:'2026-01-02',commits:5,added:6,removed:1},
   ]);
+  writeFileSync(join(dir,'.mailmap'),'Me <new@example.org> <primary@example.org>\n');
+  for(const addresses of [[emails[0]],['new@example.org'],[emails[0],'new@example.org']]) {
+    assert.deepEqual(collect([dir,dir],addresses,now),[{date:'2026-01-02',commits:4,added:6,removed:1}]);
+  }
+  assert.deepEqual(collect([dir],['other-alias@example.org'],now),[]);
   git('remote','set-url','origin','https://github.com/test/example.git');
   assert.throws(()=>collect([dir],emails,now),/Bitbucket clone/);
 });
@@ -74,7 +79,8 @@ test('D1 stores only numeric totals and preserves the latest complete snapshot',
     assert.throws(()=>snapshotSql(rows,now+1));
   }
   assert.equal(validDays([{...days[0],date:'2000-01-01'}],now),false);
-  assert.deepEqual(await get(),{asOf:date,bitbucket:days});
+  const bitbucketRefreshedAt=date+'T'+new Date(now).toISOString().slice(11,16)+':00.000Z';
+  assert.deepEqual(await get(),{asOf:date,bitbucket:days,bitbucketRefreshedAt});
   raw.prepare('UPDATE bitbucket_activity SET days=?').run(JSON.stringify([{...days[0],repo:'private'}]));
   assert.deepEqual(await get(),{asOf:date});
   raw.close();

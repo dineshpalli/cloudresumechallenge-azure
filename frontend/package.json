@@ -1,6 +1,7 @@
 {
   "scripts": {
     "test": "jest",
+    "test:telemetry": "node --test telemetry.browser.cjs",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "lint": "eslint src --ext .js,.jsx,.ts,.tsx",
@@ -17,7 +18,8 @@
     "globals": "^15.14.0",
     "identity-obj-proxy": "^3.0.0",
     "jest": "^30.5.2",
-    "jest-environment-jsdom": "^30.5.2"
+    "jest-environment-jsdom": "^30.5.2",
+    "playwright-core": "^1.61.1"
   },
   "overrides": {
     "glob": "^14.0.6",
