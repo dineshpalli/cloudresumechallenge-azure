@@ -1,88 +1,47 @@
-# Portfolio on Cloudflare Pages
+# Portfolio setup on Cloudflare
 
-The public site is [www.dineshpalli.com](https://www.dineshpalli.com).
-Publish the portfolio only to the `dinesh-palli` Pages project, which serves the custom domain.
-The Cloudflare Bulk Redirect list `portfolio_pages_aliases` sends the public
-`dinesh-palli.pages.dev`, `dineshpalli.pages.dev` and `dineshreddypalli.pages.dev`
-addresses to the custom domain with a 301, preserving paths and query strings.
-The first two rules include versioned URLs so historical deployments cannot
-expose previous versions of the counter. This also redirects new preview URLs
-on these projects. Use local Wrangler for previews.
-The latter two projects and `pallidineshreddy.pages.dev` have static redirect-only deployments.
-Porkbun forwards the apex domain to the same destination.
+[How the calendar works](../README.md#how-the-calendar-works) · [Local preview](#local-preview) · [GitHub](#github-and-cloudflare) · [Bitbucket](#bitbucket-from-local-clones) · [Verification](#deploy-and-verify) · [History](#retained-history)
 
-This is a Wrangler Direct Upload project. Pushing to GitHub does not update Pages.
-The old Azure workflows are disabled in GitHub and their Actions secrets were removed.
-Changes to `main` require a pull request.
+Pages serves the static site. Two Pages Functions handle `/api/activity` and `/api/visits`. A scheduled Worker and an optional laptop job independently write to the same D1 database. Both can run without redeploying Pages.
 
-Run these commands from the `cloudflare` directory using Node 24.
-The build copies the Tide portfolio from `../frontend/redesign/editorial` and the images it uses.
-Only `dist` and the Pages Function are published. The homepage enables motion and the live counter by default.
+**Publication boundary.** Anyone can download daily counts for each platform from `GET /api/activity`. That includes totals from private repositories and unpushed Bitbucket branches. The API also returns `siteDays`, the public portfolio's full `main` history aggregated by date, with line counts limited to [source files](activity/site.mjs). Only use a public portfolio for this baseline. The API omits the internal portfolio commit cache and the `activity_daily` archive.
 
-## Local test
+## Prepare a copy
+
+Use Node.js 24, Git, the GitHub CLI (`gh`) and Wrangler 4 (`wrangler` on your `PATH`). Start with a full clone of **your own** GitHub portfolio with an up-to-date `origin/main`. Use a separate test account or synthetic repositories if you cannot share real activity. The examples use placeholder names throughout.
+
+From the repository root, enter the deployment directory. Run the remaining commands there unless indicated.
 
 ```sh
-node build.mjs
-npx wrangler@4 d1 execute DB --local --file=schema.sql
-npx wrangler@4 pages dev --ip 127.0.0.1 --port 8895 --binding VISIT_RATE_KEY=local-test-only
+cd cloudflare
+git fetch origin main
+gh auth status
+wrangler --version
 ```
 
-Run `node test-local.mjs` in another terminal before visiting the local site.
-The check adds ten local visits. Use a fresh minute with no other test traffic.
+Run `gh auth login` if needed. The local GitHub preview and historical import use the active CLI account. The scheduled Worker uses a separate token.
 
-Open the local address printed by Wrangler. A new local database starts at 1,082.
-Loading the homepage increments the total once per tab session. Refreshing reads
-the current total. A new tab can count as a new visit. If session storage is
-unavailable, each page load counts. Clicking the pill only triggers confetti.
-The total measures visits, so one person can contribute multiple visits.
-The API accepts up to ten increments per connecting IP address per UTC minute.
-The rate limit applies to everyone sharing the address. Limited requests return
-HTTP 429 and the current total, so the counter and confetti remain usable.
-The application stores a keyed, minute-specific HMAC in D1 instead of the raw
-address. The next valid POST after the minute ends removes expired entries.
-The last minute's entries can remain during inactivity. GET only reads the total.
+### Values to change before using a fork
 
-## Publish an update
+These are source settings. Exporting environment variables alone will not change them.
 
-Use the Cloudflare account that owns the Pages project and D1 database.
-If needed, run `npx wrangler@4 login` first.
+| Files relative to `cloudflare/` | Set in your copy |
+| --- | --- |
+| [activity/sync.mjs](activity/sync.mjs) | GraphQL portfolio owner and repository name, and the expected `viewer.login` for the account being counted. |
+| [activity/github-cli.mjs](activity/github-cli.mjs) and [activity/worker.mjs](activity/worker.mjs) | Both REST paths must point to the same `repos/OWNER/REPOSITORY`. |
+| [activity/baseline.mjs](activity/baseline.mjs) and [activity/site.mjs](activity/site.mjs) | GitHub login and fallback author name for historical portfolio commits. Use a public alias or remove the fallback if unnecessary. Match the fixtures in [sync.test.mjs](activity/sync.test.mjs). |
+| [wrangler.jsonc](wrangler.jsonc) and [activity/wrangler.jsonc](activity/wrangler.jsonc) | Your Pages and Worker names respectively. Keep the `DB` binding in each. Insert your own database name and ID in both before any remote operation. |
+| [functions/api/visits.js](functions/api/visits.js) and [schema.sql](schema.sql) | Allow your exact production hostname and choose a starting visit count before creating the tables. If changing the seed, update the assertions in `activity/sync.test.mjs` and `activity/archive.test.mjs`. |
+| [laptop/agent.mjs](laptop/agent.mjs) | For the optional Mac schedule, set the plist `Label` to `com.example.activity` or use your own unique label consistently below. |
+| [Portfolio source](../frontend/redesign/editorial/), [images](../frontend/images/) and [build.mjs](build.mjs) | Replace biography, links, photos, icons, metadata and generated 404 text. Review the generated `dist/` before publishing. |
 
-```sh
-node build.mjs
-npx wrangler@4 pages deploy dist --project-name dinesh-palli --branch main
-curl -fsS https://www.dineshpalli.com/api/visits
-```
+Review legacy Azure workflows in `../.github/workflows/` before enabling Actions in a fork. Keep tokens, local clone lists, logs, generated baselines and Wrangler state out of Git and `dist/`.
 
-The final GET reads the live total without adding a visit. Only the activity and visits API routes run
-Pages Functions. Static assets are served directly by Pages. A same-origin POST
-increments the total atomically. If the API fails, the pill still launches confetti.
+**Account check.** The current GitHub collector requires at least one visible private repository. A public-only setup needs a deliberate change to that check in `lineTotals` and its tests. Avoid granting access to unrelated repositories to satisfy it.
 
-Production D1 and the Pages secret are already initialized. Normal releases do
-not require rotating the secret or running SQL. For a new Pages project, set
-`VISIT_RATE_KEY` with `openssl rand -hex 32 | npx wrangler@4 pages secret put VISIT_RATE_KEY --project-name PROJECT_NAME`
-before the first release. For a fresh database, set its binding ID in `wrangler.jsonc` and run
-`npx wrangler@4 d1 execute DB --remote --file=schema.sql`. The seed uses
-`INSERT OR IGNORE` so repeating it preserves the total.
+## Local preview
 
-## Daily GitHub activity
-
-The separate Worker in `activity/` runs at 00:15 UTC. It reads the personal
-GitHub account and writes one complete snapshot to D1. Pages reads the
-aggregate fields through `GET /api/activity` with a five-minute cache.
-An unsuccessful refresh preserves the previous result. Without an initial
-snapshot the portfolio displays its original closing section.
-
-The all-repositories calendar covers the most recent 366 UTC dates. GitHub
-provides contribution counts. Line totals count additions and deletions
-across accessible branches, skipping merges and repeated commit IDs.
-The separate website history keeps all of main's history and counts source files only.
-The Worker caches the public website history separately from the public
-API payload. It does not persist private commit IDs, names or messages.
-
-### Run locally
-
-Use Node 24, Wrangler 4 and a full clone with an up-to-date origin/main.
-Install the Wrangler CLI on PATH. From `cloudflare/` run:
+The baseline is generated from `origin/main`. The tests use fixtures. The last two commands below read GitHub through `gh` and build the site locally. All database writes in this section target local Wrangler state.
 
 ```sh
 node activity/baseline.mjs
@@ -91,31 +50,169 @@ wrangler d1 execute DB --local --file=schema.sql
 wrangler d1 execute DB --local --file=activity/archive.sql
 node activity/local.mjs
 node build.mjs
-wrangler pages dev --ip 127.0.0.1 --port 8897 --binding VISIT_RATE_KEY=local-test-only
 ```
 
-The one-shot local refresh uses the existing GitHub CLI login. Run it
-again to update local data. The scheduled Worker uses its own secret.
+Start Pages in the same directory.
 
-### Enable in production
+```sh
+wrangler pages dev dist --ip 127.0.0.1 --port 8895 --binding VISIT_RATE_KEY=local-test-only
+```
 
-After release approval, apply `schema.sql` once with Wrangler D1 in remote
-mode. In `cloudflare/activity/` deploy the separate Worker with Wrangler
-and set its `GITHUB_TOKEN` secret using the Wrangler secret prompt. Use
-a dedicated credential with read access to the intended repositories,
-including private ones. Verify actual coverage since organization policies
-can limit access. Keep credentials out of Pages, browser code and Git.
-Wrangler generates the ignored public repository baseline on every Worker
-build. The cron schedule is defined in `activity/wrangler.jsonc`.
+In a second terminal in `cloudflare/`, run `node test-local.mjs` before opening the site. Use a fresh minute with no other test traffic. This adds ten **local** visits and checks the security headers and rate limit. Open [the local calendar](http://127.0.0.1:8895/#activity). Repeat `node activity/local.mjs` to refresh GitHub. The Bitbucket preview below prints totals only and does not populate this local graph.
 
-Verify a successful scheduled run and a recent `refreshed_at` on the single
-`github_activity` row. Publish Pages through the existing release process
-and confirm `/api/activity` returns the expected date and totals. No daily
-Pages deployment is needed. If a collection exceeds 100 repositories,
-100 branches per repository or the Worker request budget, the job fails
-closed. Check the Worker logs and update the collector before retrying.
+## GitHub and Cloudflare
 
-## Private daily archive
+### Create your resources
+
+The following steps create remote resources in your Cloudflare account. Replace the example names throughout. Check the active account before continuing. See [D1 commands](https://developers.cloudflare.com/d1/cli-commands/) and [Pages Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/).
+
+```sh
+wrangler login
+wrangler whoami
+wrangler d1 create your-activity-db
+wrangler pages project create your-pages-project --production-branch main
+```
+
+Copy the returned `database_id` and `database_name` into both Wrangler files. Confirm that `DB` points to **your** database in each. Apply the base schema first, then the archive triggers. Generate a separate secret for the visitor counter once per new Pages project.
+
+```sh
+wrangler d1 execute DB --remote --file=schema.sql
+wrangler d1 execute DB --remote --command="$(sed '/^--/d' activity/archive.sql)"
+openssl rand -hex 32 | wrangler pages secret put VISIT_RATE_KEY --project-name your-pages-project
+```
+
+### Schedule GitHub
+
+Create a dedicated fine-grained GitHub token. Select the portfolio and the repositories you have permission to include. Use read-only **Contents** and **Metadata** access. Check organization approval requirements and set a renewal reminder before expiry. [GitHub token guide](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens).
+
+Deploy the Worker from its own directory. Enter the token at Wrangler's interactive prompt. Keep it out of commands, source files, Pages and browser code. [Worker secrets](https://developers.cloudflare.com/workers/configuration/secrets/).
+
+```sh
+(
+  cd activity &&
+  wrangler deploy &&
+  wrangler secret put GITHUB_TOKEN
+)
+```
+
+The Worker build regenerates the portfolio baseline. The [cron schedule](activity/wrangler.jsonc) runs at **00:15 UTC**. The first successful scheduled run creates the GitHub snapshot. The Worker has no public HTTP trigger. To rotate the token, repeat the secret command from `activity/`.
+
+GitHub provides the profile calendar. Separately, the Worker counts authored changes across accessible branches, including unmerged branches pushed to GitHub. It skips merges and repeated commit IDs. Local-only GitHub commits are invisible. Token access may differ from your CLI login, so check the first production result.
+
+A failed run keeps the prior snapshot. If it goes stale, check the Worker logs, token expiry, account match and repository access. The collector stops on incomplete repository or branch lists (100 entries per list) or if a run would exceed its 46 GitHub requests.
+
+## Bitbucket from local clones
+
+This optional collector reads existing local Git history. It never fetches, checks out, commits or pushes. It needs no Bitbucket API token. Each path must be the root of a full clone with a Bitbucket Cloud `origin`.
+
+- It matches exact author emails across all local and remote-tracking branches. Unpushed commits count. Remote changes appear after you fetch them yourself.
+- It counts each commit hash once across all configured clones. Rebases and squashes can give equivalent changes different hashes.
+- It skips merges, uncommitted changes, stashes and tag-only history. Binary changes count towards commits but add no lines.
+
+The `bitbucket_activity` table holds one rolling snapshot covering today
+and the preceding 365 UTC dates by author date. Each row inside the JSON
+contains only a date, commit count, added lines and removed lines. A newer
+complete snapshot replaces the previous one. Deleting the last branch
+containing a commit can remove it from the next count. If the Mac is
+offline or the refresh fails, the last saved snapshot remains in D1.
+The public Pages API filters these dates to the GitHub calendar window.
+
+### Preview and publish
+
+Create a private file outside the repository. These commands preserve its contents if it already exists.
+
+```sh
+config="$HOME/.config/portfolio-activity"
+mkdir -p "$config"
+chmod 700 "$config"
+(umask 077 && touch "$config/sources.json")
+chmod 600 "$config/sources.json"
+```
+
+Edit `~/.config/portfolio-activity/sources.json` locally. Use absolute paths and replace the example values. Keep this file and the generated plist off GitHub.
+
+```json
+{
+  "repos": ["/absolute/path/to/clone"],
+  "emails": ["author@example.org"]
+}
+```
+
+```sh
+node laptop/sync.mjs --preview
+```
+
+Check the number of active days, commits and lines changed. An empty result fails validation. Check the email spelling, clone root, available refs and dates. The preview makes no upload.
+
+**Only after reviewing the totals**, run the following to write to **remote D1** using your Wrangler login. This publishes daily counts through the activity API once GitHub has a snapshot. There is no public upload endpoint.
+
+```sh
+wrangler whoami
+node laptop/sync.mjs --publish
+```
+
+### Automate on macOS
+
+Install a reviewed copy outside the checkout so switching branches cannot change the scheduled code. Confirm the label in `laptop/agent.mjs` matches the example and the copied `wrangler.jsonc` uses your database. Run these steps once from `cloudflare/` with Node, Git and Wrangler on your `PATH`.
+
+```sh
+config="$HOME/.config/portfolio-activity"
+plist="$HOME/Library/LaunchAgents/com.example.activity.plist"
+mkdir -p "$config/laptop" "$config/activity" "$HOME/Library/LaunchAgents"
+cp laptop/agent.mjs laptop/collect.mjs laptop/sync.mjs "$config/laptop/"
+cp activity/bitbucket.mjs "$config/activity/"
+cp wrangler.jsonc "$config/"
+(umask 077 && node "$config/laptop/agent.mjs" > "$plist")
+plutil -lint "$plist"
+```
+
+Inspect the generated job. Loading it **runs a remote publish immediately**, at subsequent logins and daily at **18:00 local time**.
+
+```sh
+launchctl bootstrap "gui/$(id -u)" "$plist"
+launchctl print "gui/$(id -u)/com.example.activity"
+cat "$config/last-run.txt"
+```
+
+A locked screen is fine while the Mac is awake and the user is logged in. A sleeping Mac can run the missed job on wake. An offline write can fail. The next successful run rescans the rolling window, so skipped days can be recovered while commits remain reachable. Check `last-run.txt` for `Daily totals saved in D1`, or retry manually after checking connectivity and Wrangler login.
+
+To disable the job, unload it and move the plist out of LaunchAgents. Do this when permission to publish ends, since a local clone remains readable offline. Stopping future uploads leaves existing D1 data in place.
+
+```sh
+launchctl bootout "gui/$(id -u)/com.example.activity"
+mv "$HOME/Library/LaunchAgents/com.example.activity.plist" "$HOME/.config/portfolio-activity/"
+```
+
+To update, stop the job, review and copy the new files, then regenerate and load the plist. Regenerate it when Node, Git, Wrangler or the Wrangler config location changes.
+
+## Deploy and verify
+
+This is a Direct Upload project. Pushing to GitHub alone does not publish Pages. Build from the intended release checkout, inspect `dist/` and deploy only that directory and the Pages Functions. Normal Pages releases reuse the existing schema and secrets.
+
+```sh
+node build.mjs
+wrangler pages deploy dist --project-name your-pages-project --branch main
+```
+
+Use these read-only checks from `cloudflare/`. Substitute your canonical hostname if the Pages address redirects.
+
+```sh
+wrangler d1 execute DB --remote --command "SELECT refreshed_at FROM github_activity WHERE id = 1"
+wrangler d1 execute DB --remote --command "SELECT datetime(collected_at / 1000, 'unixepoch') AS collected_utc FROM bitbucket_activity WHERE id = 1"
+curl -fsS https://your-pages-project.pages.dev/api/activity
+curl -fsS https://your-pages-project.pages.dev/api/visits
+```
+
+| Check | Expected result |
+| --- | --- |
+| First GitHub run | A recent `refreshed_at` in UTC. Until then, the activity API returns 503 and the graph stays hidden. |
+| Bitbucket upload | A recent `collected_utc`. The API includes `bitbucket` only when a valid snapshot overlaps the GitHub window. GitHub alone can render the graph. |
+| Website | After up to five minutes of caching, reload `/#activity`. Switch the metric and inspect a known day. Compare its platform breakdown with the API's `totals`, `changes` and `bitbucket` fields. |
+| Visitor counter | `GET /api/visits` reads the total without adding a visit. |
+
+For a custom domain, use the same hostname in the visit allowlist. If you also use redirect-only projects, publish the portfolio only to the canonical project. A 301 redirect that includes versioned deployments also redirects previews. Use local Wrangler for those previews.
+
+## Retained history
 
 The graph uses rolling snapshots covering 366 UTC dates. Separately, D1
 keeps `activity_daily` with no expiry. Its primary key is (platform, day).
@@ -127,24 +224,25 @@ The migration seeds the archive from both current snapshots. D1 triggers
 then record each successful snapshot write in the same transaction. Each
 date reported again gets its updated counts. Missing dates, including those
 that age out of the window, retain their last recorded values. The archive
-is a daily aggregate, not a version history of every prior count. The Pages
-function does not read the archive.
+keeps one set of totals per platform and day. The Pages function reads only the snapshots.
 
-On a new installation, apply `schema.sql` first. From `cloudflare/` use
-the following commands with the correct D1 binding, a current origin/main,
-the personal GitHub CLI login and the local clone configuration below.
+### Optional backfill
+
+The archive migration in [the initial setup](#create-your-resources) already handles current snapshots. To import older dates or cover a gap longer than 366 days, use both an authenticated GitHub CLI and the local Bitbucket configuration. Refresh `origin/main` and inspect the preview before running the remote write.
 
 ```sh
-wrangler d1 execute DB --remote --command="$(sed '/^--/d' activity/archive.sql)"
 node activity/baseline.mjs
 node activity/backfill.mjs --preview
+```
+
+```sh
 node activity/backfill.mjs --publish
 ```
 
 The import reads all accessible GitHub calendar windows back to account
-creation and the available branch histories. It fills missing dates only.
-It can be rerun after an interruption or a gap longer than the rolling
-window. It cannot recover inaccessible commits or data never collected.
+creation and the available branch histories. It fills missing archive dates only.
+You can rerun it after an interruption. It cannot initialize the public graph
+or recover inaccessible commits.
 To check the earliest retained dates and totals, run this query in D1.
 
 ```sql
@@ -153,55 +251,17 @@ SELECT platform, min(day), max(day), count(*) AS dates,
 FROM activity_daily GROUP BY platform;
 ```
 
-## Bitbucket activity from local clones
+## Visitor counter
 
-The Mac counts commits reachable from every local branch and every remote
-tracking branch in the configured clones, including branches never pushed
-or checked out in the current worktree. It reads existing refs without
-fetching. Fetch normally to include new remote work. It matches exact
-author emails and counts each commit hash once across all clones. Merge
-commits, working tree changes, stashes and tag-only history are excluded.
-Rebases and squashes can create distinct hashes for equivalent changes.
-Binary changes count towards commits but add no lines.
+The seed in `schema.sql` uses `INSERT OR IGNORE` so rerunning it preserves the total. A same-origin POST increments the total atomically. If the API fails, the pill still launches confetti.
 
-The `bitbucket_activity` table holds one rolling snapshot covering today
-and the preceding 365 UTC dates by author date. Each row inside the JSON
-contains only a date, commit count, added lines and removed lines. A newer
-complete snapshot replaces the previous one. Deleting the last branch
-containing a commit can remove it from the next count. If the Mac is
-offline or the refresh fails, the last saved snapshot remains in D1.
-The Pages API filters the snapshot to the GitHub calendar window. Deploying
-the updated Pages app makes those daily numbers public. The combined view
-adds Bitbucket commits to GitHub contributions, counting overlapping
-active dates once.
-
-### Mac setup
-
-Use Node 24, Git, Wrangler 4 with an existing Cloudflare login and a full
-clone for each source. Apply the table in `schema.sql` before publishing.
-Keep `~/.config/portfolio-activity/sources.json` private (mode 600).
-For example, use the following structure with absolute clone paths.
-
-```json
-{"repos":["/absolute/path/to/clone"],"emails":["me@example.org"]}
-```
-
-From `cloudflare/`, run `node laptop/sync.mjs --preview` for totals only.
-Run `node laptop/sync.mjs --publish` to write the aggregate directly
-through Wrangler. The job needs no Bitbucket token or public upload route.
-
-The installed job runs a private copy of `laptop/{agent,collect,sync}.mjs`,
-`activity/bitbucket.mjs` and `wrangler.jsonc` under
-`~/.config/portfolio-activity/` with the same directory structure.
-Refresh these copies after changes. With the intended Git and Wrangler on
-PATH, run `node laptop/agent.mjs` from that copy and save the output to
-`~/Library/LaunchAgents/com.dineshpalli.activity.plist`. Recreate the plist
-when Node, Git, Wrangler or the Wrangler config directory moves.
-
-Load with `launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.dineshpalli.activity.plist`.
-The job runs at login and daily at 18:00 local time. Check
-`~/.config/portfolio-activity/last-run.txt` for the latest step and
-`launchctl print "gui/$(id -u)/com.dineshpalli.activity"` for exit status.
-To stop, run `launchctl bootout "gui/$(id -u)/com.dineshpalli.activity"`
-and move the plist out of LaunchAgents. Do this when access ends, as an
-existing clone remains readable offline.
+Loading the homepage increments the total once per tab session. Refreshing reads
+the current total. A new tab can count as a new visit. If session storage is
+unavailable, each page load counts. Clicking the pill only triggers confetti.
+The total measures visits, so one person can contribute multiple visits.
+The API accepts up to ten increments per connecting IP address per UTC minute.
+The rate limit applies to everyone sharing the address. Limited requests return
+HTTP 429 and the current total, so the counter and confetti remain usable.
+The application stores a keyed, minute-specific HMAC in D1 instead of the raw
+address. The next valid POST after the minute ends removes expired entries.
+The last minute's entries can remain during inactivity. GET only reads the total.

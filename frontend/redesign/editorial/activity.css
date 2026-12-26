@@ -8,7 +8,7 @@
   --space: clamp(3px,.3vw,5px);
   color: var(--cream);
   background: radial-gradient(ellipse 52% 110% at 73% 10%, #0c425763, transparent), var(--back);
-  padding: clamp(1.25rem,1.8vw,1.875rem) var(--gutter);
+  padding: clamp(1rem,1.4vw,1.5rem) var(--gutter);
 }
 #activity:not([hidden]) {
   display:grid;
@@ -25,10 +25,9 @@
   content:""; position:absolute; inset:0 var(--gutter) auto; border-top:1px solid #aacde333;
 }
 .history-intro h2 {
-  font:460 clamp(2.3rem,3.8vw,3.8rem)/1.05 var(--serif);
-  letter-spacing:-.045em; text-wrap:balance;
+  font:460 clamp(1.85rem,3.05vw,3.05rem)/1.05 var(--serif);
+  letter-spacing:-.045em;
 }
-.history-intro em { color:var(--apricot) }
 .history-figure { min-width:0; font-variant-numeric:tabular-nums }
 .history-head,.history-foot,.history-scale,.history-switch {
   display:flex; align-items:center; justify-content:space-between; gap:.6rem;
@@ -67,7 +66,7 @@ button.history-day:is(:hover,:focus-visible,.chosen) {
 }
 @media (max-width: 1050px) {
   #activity:not([hidden]) { grid-template-columns:1fr; gap:.75rem }
-  .history-intro h2 { font-size:clamp(2.4rem,5vw,3.3rem) }
+  .history-intro h2 { font-size:clamp(1.9rem,4vw,2.65rem) }
 }
 @media (max-width: 510px) {
   .history-head { flex-direction:column; align-items:start }
@@ -75,7 +74,7 @@ button.history-day:is(:hover,:focus-visible,.chosen) {
 @media (max-width:670px) {
   .history-head {gap:.5rem}
   .history-head strong {font-size:clamp(.92rem,3.9vw,1.05rem)}
-  .history-intro h2 {font-size:clamp(2rem,7.8vw,2.7rem)}
+  .history-intro h2 {font-size:clamp(1.65rem,6.25vw,2.15rem)}
   .history-switch button { padding:.48rem .8rem }
   #history-detail { flex:auto }
   .history-foot {
