@@ -7,7 +7,9 @@ function github(token){
   async function request(path,body) {
     if(++requests>46) throw Error('Activity request limit reached');
     const result=await fetch('https://api.github.com'+path,{
-      method:body?'POST':'GET', redirect:'error',
+      // This Workers compatibility date supports manual redirects. The
+      // result.ok check below rejects 3xx without forwarding credentials.
+      method:body?'POST':'GET', redirect:'manual',
       headers:{Authorization:'Bearer '+token,'User-Agent':'portfolio-activity',
         Accept:'application/vnd.github+json','Content-Type':'application/json'},
       body:body && JSON.stringify(body),

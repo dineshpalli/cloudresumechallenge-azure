@@ -20,3 +20,10 @@ CREATE TABLE IF NOT EXISTS github_activity (
   site_cache TEXT NOT NULL,
   payload TEXT NOT NULL
 );
+
+-- Replaced as a unit by the laptop. Independent of GitHub refreshes.
+CREATE TABLE IF NOT EXISTS bitbucket_activity (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  collected_at INTEGER NOT NULL,
+  days TEXT NOT NULL
+);

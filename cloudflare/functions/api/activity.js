@@ -1,3 +1,5 @@
+import {validDays} from '../../activity/bitbucket.mjs';
+
 // The public site can only read the latest complete aggregate. GitHub credentials
 // belong to the separate scheduled Worker, never to the Pages project.
 export async function onRequest({request, env}) {
@@ -14,7 +16,24 @@ export async function onRequest({request, env}) {
     const row = await env.DB.prepare("SELECT payload FROM github_activity WHERE id = 1").first();
     if (row) {
       headers["Cache-Control"] = "public, max-age=300";
-      return new Response(row.payload, {headers});
+      const data = JSON.parse(row.payload);
+      try {
+        const work = await env.DB.prepare("SELECT collected_at, days FROM bitbucket_activity WHERE id = 1").first();
+        if (work) {
+          const rows = JSON.parse(work.days);
+          if (!Number.isSafeInteger(work.collected_at) || !validDays(rows,work.collected_at)) {
+            throw Error("Unexpected activity fields");
+          }
+          const end = Date.parse(data.asOf);
+          const days = rows.filter(({date}) =>
+            Date.parse(date) >= end - 365 * 86400000 && Date.parse(date) <= end);
+          if (days.length) data.bitbucket = days;
+        }
+      } catch {
+        // A missing migration or unavailable second source must not hide GitHub.
+        console.error("Bitbucket totals unavailable");
+      }
+      return Response.json(data, {headers});
     }
   } catch {
     console.error("Activity database unavailable");

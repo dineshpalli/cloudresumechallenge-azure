@@ -5,7 +5,6 @@
   --mid: #168d9f;
   --high: #29c2bc;
   --peak: var(--apricot);
-  --month-width: 5.3rem;
   --space: clamp(3px,.3vw,5px);
   color: var(--cream);
   background: radial-gradient(ellipse 52% 110% at 73% 10%, #0c425763, transparent), var(--back);
@@ -27,11 +26,10 @@
 }
 .history-intro h2 {
   font:460 clamp(2.3rem,3.8vw,3.8rem)/1.05 var(--serif);
-  letter-spacing:-.045em;
+  letter-spacing:-.045em; text-wrap:balance;
 }
 .history-intro em { color:var(--apricot) }
-.history-intro p { margin-top:1rem; max-width:38ch; color:#d5e0e9; text-wrap:pretty }
-.history-figure { font-variant-numeric:tabular-nums }
+.history-figure { min-width:0; font-variant-numeric:tabular-nums }
 .history-head,.history-foot,.history-scale,.history-switch {
   display:flex; align-items:center; justify-content:space-between; gap:.6rem;
 }
@@ -44,14 +42,10 @@
 }
 .history-switch button[aria-pressed=true] { color:var(--back); background:var(--apricot) }
 .history-switch button[aria-pressed=false]:hover { color:white; background:#ffffff0d }
-.history-map,.history-month,.history-axis,.month-dates { display:grid; gap:var(--space); align-items:center }
 .history-map,.history-foot { color:var(--quiet); font-size:.8rem }
-.history-month { grid-template-columns:var(--month-width) 1fr }
-.history-axis,.month-dates { grid-template-columns:repeat(31,1fr) }
-.history-axis { margin-left:calc(var(--month-width) + var(--space)); font-size:.7rem; text-align:center; margin-bottom:.2rem }
-.month-label { line-height:1 }
+#history-detail { white-space:pre-line; min-height:2.8em; flex:1 1 11rem }
 .history-day,.history-scale i {
-  display:block; min-width:0; border:0; border-radius:clamp(2px,.26vw,4px); aspect-ratio:1;
+  display:block; min-width:0; border:0; border-radius:2px; aspect-ratio:1;
   background:var(--empty); padding:0; width:100%;
 }
 button.history-day { cursor:pointer; touch-action:manipulation }
@@ -64,7 +58,7 @@ button.history-day:is(:hover,:focus-visible,.chosen) {
   outline:1.5px solid white; outline-offset:1px; transform:scale(1.06);
 }
 .history-foot { margin-top:.5rem; flex-wrap:wrap; line-height:1.4 }
-.history-scale { gap:4px; font-size:.75rem }
+.history-scale { flex-shrink:0; gap:4px; font-size:.75rem }
 .history-scale i { width:12px; border-radius:2px }
 .history-scale i:first-child { margin-left:4px }
 .history-scale i:last-child { margin-right:4px }
@@ -73,25 +67,19 @@ button.history-day:is(:hover,:focus-visible,.chosen) {
 }
 @media (max-width: 1050px) {
   #activity:not([hidden]) { grid-template-columns:1fr; gap:.75rem }
-  .history-intro p { max-width:65ch; margin-top:.6rem }
   .history-intro h2 { font-size:clamp(2.4rem,5vw,3.3rem) }
 }
-@media (max-width: 670px) {
-  .history-axis { display:none }
-  .history-map { grid-template-columns:repeat(3,1fr); align-items:start; gap:1rem }
-  .history-month { grid-template-columns:1fr; gap:.65rem }
-  .month-dates { grid-template-columns:repeat(7,1fr) }
-  .history-day:first-child { grid-column:var(--first) }
-  .history-head { gap:.8rem }
-  .history-foot { flex-direction:column; align-items:start; font-size:.75rem }
-  .history-switch button { padding:.48rem .8rem }
-}
 @media (max-width: 510px) {
-  .history-map { grid-template-columns:repeat(2,1fr); gap:1.1rem 1.35rem }
   .history-head { flex-direction:column; align-items:start }
 }
 @media (max-width:670px) {
+  .history-head {gap:.5rem}
+  .history-head strong {font-size:clamp(.92rem,3.9vw,1.05rem)}
+  .history-intro h2 {font-size:clamp(2rem,7.8vw,2.7rem)}
+  .history-switch button { padding:.48rem .8rem }
+  #history-detail { flex:auto }
   .history-foot {
+    flex-direction:column; align-items:start; font-size:.75rem;
     position:sticky; bottom:0;
     background:var(--back);
     padding-block:.4rem;
@@ -99,12 +87,8 @@ button.history-day:is(:hover,:focus-visible,.chosen) {
   }
   .history-day { scroll-margin-block:5rem }
 }
-#activity [hidden] {display:none}
-.history-switch.scope {width:fit-content; margin-top:.85rem}
-.history-intro h2 {text-wrap:balance}
-#activity .history-figure { min-width:0 }
-.history-map.rolling {
-  grid-template-columns:2.3rem minmax(0,1fr);
+.history-map {
+  display:grid; grid-template-columns:2.3rem minmax(0,1fr);
   --space:clamp(2px,.21vw,4px);
   align-items:stretch; gap:.3rem; line-height:1; font-size:.75rem;
 }
@@ -115,19 +99,9 @@ button.history-day:is(:hover,:focus-visible,.chosen) {
 }
 .week-grid { min-width:30rem; grid-template-columns:repeat(var(--weeks),minmax(0,1fr)) }
 .week-month { grid-row:1; align-self:start }
-.rolling .history-day { border-radius:2px; grid-column:auto }
+
 @media (max-width:580px) {
   .week-grid {min-width:44rem}
-  .history-map.rolling {--space:3px}
+  .history-map {--space:3px}
   .weekday-labels {align-self:start;grid-template-rows:1.1rem repeat(7,calc((44rem - 6px - (var(--weeks,53) - 1)*3px) / var(--weeks,53)))}
-}
-@media (max-width:1050px) {
-  .history-intro {display:flex; align-items:center; flex-wrap:wrap; gap:.7rem 1rem; justify-content:space-between}
-  .history-switch.scope,.history-intro p {margin:0}
-  .history-intro p {max-width:none; flex-basis:100%}
-}
-@media (max-width:670px) {
-  .history-head {gap:.5rem}
-  .history-head strong {font-size:clamp(.92rem,3.9vw,1.05rem)}
-  .history-intro h2 {font-size:clamp(2rem,7.8vw,2.7rem)}
 }

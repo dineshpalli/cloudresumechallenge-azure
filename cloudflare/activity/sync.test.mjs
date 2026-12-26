@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {sync} from './sync.mjs';
+import {githubHistory} from './history.mjs';
 import {onRequest} from '../functions/api/activity.js';
 
 const iso=time=>new Date(time).toISOString().slice(0,10);
@@ -72,6 +73,27 @@ test('rolling window, pagination, duplicate commits, cached website and read-onl
   assert.equal(db.prepare('SELECT total FROM visits').first().total,1082);
 });
 
+test('historical import crosses leap day without skipping or repeating calendar dates',async()=>{
+  const api=mock(), original=api.graphql;
+  const windows=[];
+  api.graphql=(q,v)=>{
+    const data=original(q,v);
+    if(data.viewer){
+      windows.push([v.start,v.end]);
+      data.viewer.createdAt='2023-02-28T00:00:00Z';
+      const calendar=data.viewer.earlier.contributionCalendar;
+      calendar.weeks[0].contributionDays[0].contributionCount++;
+      calendar.totalContributions++;
+    }
+    return data;
+  };
+  const rows=await githubHistory(api,{...baseline,head:'new-tip'},today);
+  assert.equal(windows.length,2);
+  assert.equal(Date.parse(windows[1][1])+1,Date.parse(windows[0][0]));
+  assert.equal(rows.reduce((n,r)=>n+r.contributions,0),5);
+  assert.deepEqual(rows.at(-1),{date:'2024-02-29',contributions:3,added:14,removed:6});
+});
+
 test('failures and partial results leave last successful data untouched',async()=>{
   const db=database();
   const run=api=>sync(db,api,baseline,today+86400000);
@@ -104,6 +126,7 @@ test('daily scheduled handler writes data, has no public trigger and requires a 
   const api=mock();
   t.mock.method(globalThis,'fetch',async(url,options)=>{
     assert.equal(url,'https://api.github.com/graphql');
+    assert.equal(options.redirect,'manual');
     assert.equal(options.headers.Authorization,'Bearer mock-only');
     const {query,variables}=JSON.parse(options.body);
     const data=api.graphql(query,variables);

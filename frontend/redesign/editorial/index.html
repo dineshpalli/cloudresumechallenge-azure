@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="easter-eggs.css" />
     <link rel="stylesheet" href="tide-art.css?v=tracking" />
     <link rel="stylesheet" href="tide.css?v=live-visits" />
-    <link rel="stylesheet" href="activity.css" />
+    <link rel="stylesheet" href="activity.css?v=combined" />
   </head>
   <body>
     <a href="#main" class="skip-link">Skip to main content</a>
@@ -1134,22 +1134,17 @@
 
       <section id="activity" aria-labelledby="activity-title" hidden>
         <div class="history-intro">
-          <h2 id="activity-title">My GitHub <em>activity</em></h2>
-          <div class="history-switch scope" role="group" aria-label="Activity scope">
-            <button type="button" aria-pressed="true">All repositories</button>
-            <button type="button" aria-pressed="false">This website</button>
-          </div>
-          <p hidden>I started this portfolio on Azure for the Cloud Resume Challenge. Today it runs on Cloudflare Pages.</p>
+          <h2 id="activity-title">My coding <em>activity</em></h2>
         </div>
         <figure class="history-figure">
           <div class="history-head">
             <strong id="activity-total" aria-live="polite"></strong>
             <div class="history-switch metric" role="group" aria-label="Show activity by">
-              <button type="button" aria-pressed="true">Contributions</button>
-              <button type="button" aria-pressed="false">Lines changed</button>
+              <button type="button" data-metric="lines" aria-pressed="true">Lines changed</button>
+              <button type="button" data-metric="contributions" aria-pressed="false">Contributions</button>
             </div>
           </div>
-          <div class="history-map" aria-label="Daily activity by month" role="group"></div>
+          <div class="history-map" aria-label="Daily coding activity" role="group"></div>
           <figcaption class="history-foot">
             <span id="history-detail" aria-live="polite"></span>
             <span class="history-scale" aria-hidden="true">Less <i></i><i></i><i></i><i></i><i></i> More</span>
@@ -1167,7 +1162,7 @@
       </section>
     </main>
 
-    <script type="module" src="activity.js"></script>
+    <script type="module" src="activity.js?v=combined"></script>
     <script src="creative.js?v=typing-2x"></script>
     <script src="easter-eggs.js?v=origami"></script>
     <script type="module" src="tide-art.js?v=lens2"></script>
