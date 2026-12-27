@@ -1,13 +1,14 @@
+import {workoutColors as palette} from './workout-types.js';
+
 const section = document.querySelector('#activity');
 const chart = section.querySelector('.history-map');
 const total = section.querySelector('#activity-total');
 const detail = section.querySelector('#history-detail');
-const modes = section.querySelectorAll('.metric button');
 
 async function init() {
   const response = await fetch('/api/activity');
   if (!response.ok) return;
-  const {totals, asOf, changes, refreshedAt, bitbucket=[], bitbucketRefreshedAt} = await response.json();
+  const {totals, asOf, changes, refreshedAt, bitbucket=[], bitbucketRefreshedAt, workouts, workoutSample} = await response.json();
   if (!totals || !changes || !asOf) return;
   const work = new Map(bitbucket.map(d => [d.date, d]));
   const number = n => n.toLocaleString('en-US');
@@ -33,6 +34,19 @@ async function init() {
   }
 
   const calendar = calendarDays(asOf);
+  // Only dates on this calendar contribute to the legend. Keep the order
+  // independent of when in the day each workout occurred.
+  const activeTypes = new Set(calendar.flatMap(({date}) =>
+    Array.isArray(workouts?.[date]) ? workouts[date] : []));
+  const sports = Object.keys(palette).filter(sport => activeTypes.has(sport));
+  const hasWorkouts = sports.length > 0;
+  const workoutLabel = 'Push and Pull';
+  if (hasWorkouts) {
+    const button = make(section.querySelector('.metric'), 'button', 'workout-mode', workoutLabel);
+    button.type = 'button';
+    button.dataset.metric = 'fitness';
+  }
+  const modes = section.querySelectorAll('.metric button');
   const monthShort = new Intl.DateTimeFormat('en-GB',{month:'short',timeZone:'UTC'});
 
   // A daily snapshot cannot certify a zero for dates it hasn't covered yet.
@@ -50,7 +64,7 @@ async function init() {
     return name+' '+date+stamp.slice(11,16)+(stale?' (delayed)':'');
   }
   const status=section.querySelector('#history-updated');
-  status.textContent='Last sync (UTC) · '+(sameDay?sourceDate.format(new Date(gitDay))+' · ':'')
+  const codingStatus='Last sync (UTC) · '+(sameDay?sourceDate.format(new Date(gitDay))+' · ':'')
     +freshness('GitHub',refreshedAt)+' · '+freshness('Bitbucket',bitbucketRefreshedAt);
 
   function describe(cell) {
@@ -100,12 +114,44 @@ async function init() {
     button.style.gridRow=weekday+2;
   }
 
-  function draw(metric) {
-    const lines = metric === 'lines';
-    modes.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.metric===metric)));
-    const first = dayName.format(new Date(calendar[0].date));
-    const last = dayName.format(new Date(asOf));
-    hint = first+' – '+last;
+  const range = dayName.format(new Date(calendar[0].date))+' – '+dayName.format(new Date(asOf));
+  function paintDay(i, text, count, levels) {
+    const cell=cells[i];
+    cell.text=text;
+    cell.button.style.removeProperty('--sport-fill');
+    cell.button.dataset.level=levels.filter(n=>n<=count).length;
+    cell.button.setAttribute('aria-label',text);
+  }
+
+  function sportFill(types) {
+    const colors=types.map(type=>palette[type]);
+    if (colors.length<2) return colors[0] || '';
+    if (colors.length===2) return 'linear-gradient(135deg, '+colors[0]+' 50%, '+colors[1]+' 50%)';
+    const step=100/colors.length;
+    return 'conic-gradient(from 225deg, '+colors.map((color,i)=>
+      color+' '+i*step+'% '+(i+1)*step+'%').join(', ')+')';
+  }
+
+  function drawWorkouts() {
+    status.textContent=workoutSample ? 'Sample data' : '';
+    chart.setAttribute('aria-label',workoutLabel+' · Workout types by day, '+range+(workoutSample?' · Sample data':''));
+    total.replaceChildren();
+    for(const sport of sports) {
+      make(total,'span','sport-key',sport).style.setProperty('--sport',palette[sport]);
+    }
+    for (const [i,{date}] of calendar.entries()) {
+      const entries=workouts[date];
+      const types=sports.filter(sport=>Array.isArray(entries) && entries.includes(sport));
+      const cell=cells[i];
+      cell.text=dayName.format(new Date(date))+' · '+(types.join(' / ') || 'No activity shown');
+      cell.button.removeAttribute('data-level');
+      cell.button.style.setProperty('--sport-fill',sportFill(types));
+      cell.button.setAttribute('aria-label',cell.text);
+    }
+  }
+
+  function drawCoding(lines) {
+    status.textContent=codingStatus;
     const platform = hasWork ? 'GitHub and Bitbucket' : 'GitHub';
     chart.setAttribute('aria-label',platform+' '+(lines?'lines changed':'contributions')+', '+hint);
     const levels=lines?[1,25,150,1000]:[1,2,4,7];
@@ -128,13 +174,18 @@ async function init() {
       const breakdown = 'GitHub · '+label(contributions,'contribution')
         + (hasWork ? ' / Bitbucket · '+bbCount : '');
       const dailyLines = lines ? ' · +'+number(added)+' added · −'+number(removed)+' removed' : '';
-      const cell=cells[i];
-      cell.text=dayName.format(new Date(date))+dailyLines+(partial?' · Partial day':'')+'\n'+breakdown;
-      cell.button.dataset.level=levels.filter(n=>n<=count).length;
-      cell.button.setAttribute('aria-label',cell.text);
+      paintDay(i,dayName.format(new Date(date))+dailyLines+(partial?' · Partial day':'')+'\n'+breakdown,count,levels);
     }
     total.textContent=(lines?label(amount,'line')+' changed':label(amount,'contribution'))+' · '+label(active,'active day');
     if(lines) hint+='\n+'+number(additions)+' added · −'+number(deletions)+' removed';
+  }
+
+  function draw(metric) {
+    modes.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.metric===metric)));
+    section.classList.toggle('show-workouts',metric==='fitness');
+    hint=range;
+    if(metric==='fitness') drawWorkouts();
+    else drawCoding(metric==='lines');
     describe(selected);
   }
 
@@ -154,7 +205,7 @@ async function init() {
       describe(null);
     }
   });
-  draw('lines');
+  draw(hasWorkouts && new URLSearchParams(location.search).get('metric')==='fitness' ? 'fitness' : 'lines');
   section.hidden=false;
   scroll.scrollLeft=scroll.scrollWidth;
   // A narrower viewport can clip a pinned day. Scroll only as far as needed.

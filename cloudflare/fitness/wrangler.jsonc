@@ -1,0 +1,14 @@
+{
+  "name": "dinesh-palli-fitness-sync",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "triggers": { "crons": ["0 0 * * *"] },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "dinesh-palli-fitness",
+    "database_id": "456ae561-91ca-422a-ad01-b7f0858177ea"
+  }]
+}

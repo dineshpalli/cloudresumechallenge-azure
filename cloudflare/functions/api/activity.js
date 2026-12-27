@@ -1,4 +1,5 @@
 import {validDays} from '../../activity/bitbucket.mjs';
+import {readFitness} from '../../activity/fitness.mjs';
 
 // The public site can only read the latest complete aggregate. GitHub credentials
 // belong to the separate scheduled Worker, never to the Pages project.
@@ -17,6 +18,17 @@ export async function onRequest({request, env}) {
     if (row) {
       headers["Cache-Control"] = "public, max-age=300";
       const data = JSON.parse(row.payload);
+      // Only a separate, explicitly enabled source can publish workout types.
+      delete data.workouts;
+      delete data.workoutSample;
+      if(env.FITNESS_DB) {
+        headers["Cache-Control"]="no-store";
+        try {
+          data.workouts=await readFitness(env.FITNESS_DB);
+        } catch {
+          console.error("Fitness calendar unavailable");
+        }
+      }
       try {
         const work = await env.DB.prepare("SELECT collected_at, days FROM bitbucket_activity WHERE id = 1").first();
         if (work) {
