@@ -73,8 +73,15 @@ test('a tap plays once and a second activation restarts the timer', () => {
   expect(stage).not.toHaveClass('playing');
 });
 
-test('creative writing still links to the Quora profile', () => {
-  expect(document.querySelector('.interests a')).toHaveAttribute('href', 'https://www.quora.com/profile/Dinesh-Palli');
+test.each([
+  ['working out', '.lift', 'https://www.strava.com/athletes/101566949'],
+  ['creative writing', '.pencil', 'https://www.quora.com/profile/Dinesh-Palli'],
+])('%s keeps its animation and opens the correct profile in a new tab', (word, icon, url) => {
+  const link = document.querySelector(`.interests a[href="${url}"]`);
+  expect(link).toHaveAttribute('target', '_blank');
+  expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  expect(link.querySelector('.egg-word')).toHaveTextContent(word);
+  expect(link.querySelector(icon)).toBeInTheDocument();
 });
 
 test('mail folds in stages and reverses from the current crease without restarting', () => {
