@@ -41,6 +41,29 @@
 }
 .history-switch button[aria-pressed=true] { color:var(--back); background:var(--apricot) }
 .history-switch button[aria-pressed=false]:hover { color:white; background:#ffffff0d }
+#activity.show-workouts .history-scale { display:none }
+#activity.show-workouts .history-day { background:var(--sport-fill,var(--empty)) }
+#activity.show-workouts #activity-total {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.4rem .8rem;
+  flex:1 1 100%; min-width:0; order:1;
+  font-size:.8rem; line-height:1.35; font-weight:500; letter-spacing:0;
+}
+#activity.show-workouts .history-switch { margin-left:auto }
+.sport-key { display:inline-flex; min-width:0; gap:.35rem; align-items:center }
+.sport-key::before {
+  content:""; flex:none; width:.7rem; height:.7rem; border-radius:2px; background:var(--sport);
+}
+#activity.show-workouts .workout-mode[aria-pressed=true] { background:#ff8a5b }
+#activity.show-workouts #history-updated { color:#ffb36b }
+@media (max-width:400px) {
+  #activity .history-switch button { padding-inline:clamp(.42rem,2.4vw,.8rem); font-size:clamp(.75rem,3.4vw,.82rem) }
+}
+@media (max-width:440px) {
+  #activity .history-switch:has(.workout-mode) button {
+    padding-inline:clamp(.3rem,5vw - 11px,.8rem);
+    font-size:clamp(.75rem,3.25vw,.82rem);
+  }
+}
 .history-map,.history-foot { color:var(--quiet); font-size:.8rem }
 #history-detail { white-space:pre-line; min-height:2.8em; flex:1 1 11rem }
 .history-day,.history-scale i {
@@ -72,6 +95,8 @@ button.history-day:is(:hover,:focus-visible,.chosen) {
 }
 @media (max-width: 510px) {
   .history-head { flex-direction:column; align-items:start }
+  #activity.show-workouts .history-switch { margin-left:0 }
+  #activity.show-workouts #activity-total { flex:auto; gap:.35rem .7rem }
 }
 @media (max-width:670px) {
   .history-head {gap:.5rem}

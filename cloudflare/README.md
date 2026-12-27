@@ -6,6 +6,14 @@ Pages serves the static site. Two Pages Functions handle `/api/activity` and `/a
 
 **Publication boundary.** Anyone can download daily counts for each platform from `GET /api/activity`. That includes totals from private repositories and unpushed Bitbucket branches. The API also returns `siteDays`, the public portfolio's full `main` history aggregated by date, with line counts limited to [source files](activity/site.mjs). Only use a public portfolio for this baseline. The API omits the internal portfolio commit cache and the `activity_daily` archive.
 
+### Push and Pull
+
+The production Pages configuration includes a separate `FITNESS_DB` binding. Anyone can read the last 366 days of workout dates and activity names through `GET /api/activity`. Remove that binding to keep workouts private. The calendar hides the tab when there are no named activities. The default local and preview configuration omits the binding.
+
+The iPhone reads workouts and sends only calendar dates and distinct activity names to the [sync Worker](fitness/worker.mjs). Pages never receives the upload key. The Worker accepts authenticated uploads, ignores duplicates and removes expired rows daily at midnight UTC, even when the phone misses a sync. Deleting a workout on the phone does not remove a previously synced entry before it expires.
+
+For your own deployment, create a separate D1 database using [fitness/schema.sql](fitness/schema.sql). Replace the database identifiers in both [fitness/wrangler.jsonc](fitness/wrangler.jsonc) and the Pages production configuration. Use your own Worker name. Keep a random 20-byte key encoded as 40 lowercase hex characters in the shortcut and store the SHA-256 digest of that text as the Worker secret `FITNESS_WRITE_SHA256`. Never commit the key, shortcut export or workout data. Only add the production binding if you intend to publish those dates and activity names.
+
 ## Prepare a copy
 
 Use Node.js 24, Git, the GitHub CLI (`gh`) and Wrangler 4 (`wrangler` on your `PATH`). Start with a full clone of **your own** GitHub portfolio with an up-to-date `origin/main`. Use a separate test account or synthetic repositories if you cannot share real activity. The examples use placeholder names throughout.

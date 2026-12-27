@@ -19,6 +19,12 @@ test('weekday centers and pinned dates follow the real responsive calendar',asyn
     if(url.pathname==='/api/activity') return route.fulfill({json:{
       asOf:'2026-12-26',totals:{},changes:{},refreshedAt:'2026-12-26T00:15:00Z',
       bitbucketRefreshedAt:'2026-12-26T00:24:00Z',
+      workouts:{
+        '2026-12-26':['CrossFit','RowErg','Running','Swimming','Walking','Yoga'],
+        '2026-12-25':['Wheelchair Run Pace','High Intensity Interval Training','Cross Training'],
+        '2026-12-24':['Traditional Strength Training','Functional Strength Training','Hiking'],
+        '2026-12-23':['Pickleball','Table Tennis','SkiErg','Soccer','Other']
+      },
     }});
     if(url.pathname==='/api/visits') return route.fulfill({json:{count:1082}});
     const file=url.pathname.slice(1)||'index.html';
@@ -54,6 +60,23 @@ test('weekday centers and pinned dates follow the real responsive calendar',asyn
     });
     assert.ok(geometry.visible && geometry.fits && geometry.offsets.every(n=>Math.abs(n)<1),
       width+'px '+JSON.stringify(geometry));
+  }
+  await page.locator('[data-metric="fitness"]').click();
+  assert.equal(await page.locator('.sport-key').count(),16);
+  for(const width of [1440,1051,768,510,401,390,375,360,320]){
+    await page.setViewportSize({width,height:850});
+    const fits=await page.locator('#activity').evaluate(section=>{
+      const legend=section.querySelector('#activity-total').getBoundingClientRect();
+      const control=section.querySelector('.history-switch').getBoundingClientRect();
+      const buttons=section.querySelectorAll('.history-switch button');
+      const singleLine=[...buttons].every(button=>{
+        const style=getComputedStyle(button);
+        return button.clientHeight<=parseFloat(style.lineHeight)+parseFloat(style.paddingTop)+parseFloat(style.paddingBottom)+1;
+      });
+      return singleLine && document.documentElement.scrollWidth<=innerWidth && legend.top>=control.bottom &&
+        [...section.querySelectorAll('.sport-key')].every(key=>key.scrollWidth<=key.clientWidth+1);
+    });
+    assert.ok(fits,'Workout legend at '+width+'px');
   }
   assert.deepEqual(errors,[]);
 });

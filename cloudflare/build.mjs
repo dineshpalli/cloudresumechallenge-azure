@@ -18,7 +18,7 @@ async function copy(from, to) {
 }
 
 for (const name of [
-  "activity.js", "activity.css", "creative.js", "coverage.js", "editorial.css", "easter-eggs.css", "easter-eggs.js",
+  "activity.js", "activity.css", "workout-types.js", "creative.js", "coverage.js", "editorial.css", "easter-eggs.css", "easter-eggs.js",
   "tide-art.css", "tide-art.js", "tide.css", "bootstrap-icons-license.txt",
   "motion/visits.js", "motion/preview.js", "motion/preview.css", "motion/LICENSES.txt", "motion/tour.js",
 ]) await copy(join(editorial, name), name);

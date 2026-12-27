@@ -8,5 +8,21 @@
       "database_name": "dinesh-palli-visits",
       "database_id": "21a5e7ed-8561-407b-80f0-f854e2c39d2f"
     }
-  ]
+  ],
+  "env": {
+    "production": {
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "dinesh-palli-visits",
+          "database_id": "21a5e7ed-8561-407b-80f0-f854e2c39d2f"
+        },
+        {
+          "binding": "FITNESS_DB",
+          "database_name": "dinesh-palli-fitness",
+          "database_id": "456ae561-91ca-422a-ad01-b7f0858177ea"
+        }
+      ]
+    }
+  }
 }
