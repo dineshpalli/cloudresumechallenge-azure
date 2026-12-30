@@ -111,10 +111,12 @@ A failed run keeps the prior snapshot. If it goes stale, check the Worker logs, 
 
 ## Bitbucket from local clones
 
-This optional collector reads existing local Git history. It never fetches, checks out, commits or pushes. It needs no Bitbucket API token. Each path must be the root of a full clone with a Bitbucket Cloud `origin`.
+This optional collector reads existing local Git history. Each path must be the root of a full clone with a Bitbucket Cloud `origin`. The collector never updates your checkout, index, local branches or remote-tracking refs. It never pushes.
 
-- It matches exact author emails across all local and remote-tracking branches, using either the original address or its `.mailmap` alias. Unpushed commits count. Remote changes appear after you fetch them yourself.
-- It counts each commit hash once across all configured clones. Rebases and squashes can give equivalent changes different hashes.
+- It matches exact author emails across all local and remote-tracking branches, using either the original address or its `.mailmap` alias. Include any extra addresses you use to author commits. Unpushed commits count.
+- With `mirrorRemoteBranches` enabled, it fetches all branch heads over SSH into separate private bare repositories under `~/.config/portfolio-activity/mirrors/`. These contain private Git history and file contents. Keep the directory private and outside any projects or synced folders. No push destination is configured. The job requires existing noninteractive SSH access and a trusted host key. It uses no Bitbucket API token.
+- Omit the option or set it to `false` for local-only collection. In that mode new remote commits appear after you fetch them yourself.
+- It counts each commit hash once across all configured clones and mirrors. Pushing a local commit adds no second contribution. Rebases and squashes can give equivalent changes different hashes.
 - It skips merges, uncommitted changes, stashes and tag-only history. Binary changes count towards commits but add no lines.
 
 The `bitbucket_activity` table holds one rolling snapshot covering today
@@ -142,7 +144,8 @@ Edit `~/.config/portfolio-activity/sources.json` locally. Use absolute paths and
 ```json
 {
   "repos": ["/absolute/path/to/clone"],
-  "emails": ["author@example.org"]
+  "emails": ["author@example.org", "second-author-address@example.org"],
+  "mirrorRemoteBranches": true
 }
 ```
 
@@ -150,7 +153,7 @@ Edit `~/.config/portfolio-activity/sources.json` locally. Use absolute paths and
 node laptop/sync.mjs --preview
 ```
 
-Check the number of active days, commits and lines changed. An empty result fails validation. Check the email spelling, clone root, available refs and dates. The preview makes no upload.
+Check the number of active days, commits and lines changed. An empty result fails validation. Check the email spelling, clone root, available refs and dates. The preview refreshes enabled mirrors but makes no upload. If any mirror fails to refresh, the entire run stops before writing to D1.
 
 **Only after reviewing the totals**, run the following to write to **remote D1** using your Wrangler login. This publishes daily counts through the activity API once GitHub has a snapshot. There is no public upload endpoint.
 
@@ -161,20 +164,22 @@ node laptop/sync.mjs --publish
 
 ### Automate on macOS
 
-Install a reviewed copy outside the checkout so switching branches cannot change the scheduled code. Confirm the label in `laptop/agent.mjs` matches the example and the copied `wrangler.jsonc` uses your database. Run these steps once from `cloudflare/` with Node, Git and Wrangler on your `PATH`.
+Install a reviewed copy outside the checkout so switching branches cannot change the scheduled code. Confirm the copied `wrangler.jsonc` uses your database. Run these steps from `cloudflare/` with Node, Git and Wrangler on your `PATH`.
+
+The job refreshes activity data only. To update the scripts, repeat the copy steps below. If you already have a schedule, keep its existing label and plist filename and unload the old job before loading a replacement. This prevents duplicate uploads.
 
 ```sh
 config="$HOME/.config/portfolio-activity"
 plist="$HOME/Library/LaunchAgents/com.example.activity.plist"
 mkdir -p "$config/laptop" "$config/activity" "$HOME/Library/LaunchAgents"
-cp laptop/agent.mjs laptop/collect.mjs laptop/sync.mjs "$config/laptop/"
+cp laptop/agent.mjs laptop/collect.mjs laptop/mirror.mjs laptop/sync.mjs "$config/laptop/"
 cp activity/bitbucket.mjs "$config/activity/"
 cp wrangler.jsonc "$config/"
 (umask 077 && node "$config/laptop/agent.mjs" > "$plist")
 plutil -lint "$plist"
 ```
 
-Inspect the generated job. Loading it **runs a remote publish immediately**, at subsequent logins and daily at **18:00 local time**.
+Inspect the generated job. Loading it **runs a remote publish immediately**, at subsequent logins and at the start of every hour in local time.
 
 ```sh
 launchctl bootstrap "gui/$(id -u)" "$plist"

@@ -8,7 +8,7 @@ const wrangler=dirname(execFileSync('/usr/bin/which',['wrangler'],{encoding:'utf
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 console.log(`<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
-  <key>Label</key><string>com.dineshpalli.activity</string>
+  <key>Label</key><string>com.example.activity</string>
   <key>ProgramArguments</key><array>
     <string>${escape(process.execPath)}</string>
     <string>${escape(script)}</string>
@@ -19,7 +19,6 @@ console.log(`<?xml version="1.0" encoding="UTF-8"?>
     <key>PATH</key><string>${escape([dirname(process.execPath),wrangler,git].join(':'))}:/usr/bin:/bin</string>
   </dict>
   <key>StartCalendarInterval</key><dict>
-    <key>Hour</key><integer>18</integer>
     <key>Minute</key><integer>0</integer>
   </dict>
   <key>RunAtLoad</key><true/>
