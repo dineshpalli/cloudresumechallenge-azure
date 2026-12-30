@@ -18,7 +18,7 @@ async function copy(from, to) {
 }
 
 for (const name of [
-  "activity.js", "activity.css", "workout-types.js", "creative.js", "coverage.js", "editorial.css", "easter-eggs.css", "easter-eggs.js",
+  "activity.js", "calendar.js", "activity.css", "workout-types.js", "creative.js", "coverage.js", "editorial.css", "easter-eggs.css", "easter-eggs.js",
   "tide-art.css", "tide-art.js", "tide.css", "bootstrap-icons-license.txt",
   "motion/visits.js", "motion/preview.js", "motion/preview.css", "motion/LICENSES.txt", "motion/tour.js",
 ]) await copy(join(editorial, name), name);
@@ -53,6 +53,6 @@ await writeFile(join(dist, "_headers"), `/*
   Strict-Transport-Security: max-age=31536000
 `);
 await writeFile(join(dist, "_routes.json"), JSON.stringify({
-  version: 1, include: ["/api/visits", "/api/activity"], exclude: [],
+  version: 1, include: ["/api/visits", "/api/activity", "/api/heatmap/*"], exclude: [],
 }));
 await writeFile(join(dist, "404.html"), '<!doctype html><title>Page not found</title><a href="/">Return to Dinesh Palli’s portfolio</a>');

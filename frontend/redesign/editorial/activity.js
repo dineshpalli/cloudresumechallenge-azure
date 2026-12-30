@@ -1,3 +1,4 @@
+import {calendarDays, codingDay} from './calendar.js';
 import {workoutColors as palette} from './workout-types.js';
 
 const section = document.querySelector('#activity');
@@ -8,7 +9,8 @@ const detail = section.querySelector('#history-detail');
 async function init() {
   const response = await fetch('/api/activity');
   if (!response.ok) return;
-  const {totals, asOf, changes, refreshedAt, bitbucket=[], bitbucketRefreshedAt, workouts, workoutSample} = await response.json();
+  const data = await response.json();
+  const {totals, asOf, changes, refreshedAt, bitbucket=[], bitbucketRefreshedAt, workouts, workoutSample} = data;
   if (!totals || !changes || !asOf) return;
   const work = new Map(bitbucket.map(d => [d.date, d]));
   const number = n => n.toLocaleString('en-US');
@@ -22,15 +24,6 @@ async function init() {
     item.textContent=text;
     parent.append(item);
     return item;
-  }
-
-  function calendarDays(asOf) {
-    const DAY = 864e5, end = Date.parse(asOf + 'T00:00:00Z');
-    const start = end - 365 * DAY, offset = new Date(start).getUTCDay();
-    return Array.from({ length: 366 }, (_, i) => {
-      const d = new Date(start + i * DAY);
-      return { date: d.toISOString().slice(0, 10), week: Math.floor((i + offset) / 7), weekday: d.getUTCDay() };
-    });
   }
 
   const calendar = calendarDays(asOf);
@@ -115,11 +108,11 @@ async function init() {
   }
 
   const range = dayName.format(new Date(calendar[0].date))+' – '+dayName.format(new Date(asOf));
-  function paintDay(i, text, count, levels) {
+  function paintDay(i, text, level) {
     const cell=cells[i];
     cell.text=text;
     cell.button.style.removeProperty('--sport-fill');
-    cell.button.dataset.level=levels.filter(n=>n<=count).length;
+    cell.button.dataset.level=level;
     cell.button.setAttribute('aria-label',text);
   }
 
@@ -154,16 +147,9 @@ async function init() {
     status.textContent=codingStatus;
     const platform = hasWork ? 'GitHub and Bitbucket' : 'GitHub';
     chart.setAttribute('aria-label',platform+' '+(lines?'lines changed':'contributions')+', '+hint);
-    const levels=lines?[1,25,150,1000]:[1,2,4,7];
     let amount=0, active=0, additions=0, deletions=0;
     for (const [i,{date}] of calendar.entries()) {
-      const git = changes[date];
-      const bb = work.get(date);
-      const added = (git?.added || 0) + (bb?.added || 0);
-      const removed = (git?.removed || 0) + (bb?.removed || 0);
-      const contributions = totals[date] || 0;
-      const commits = bb?.commits || 0;
-      const count=lines?added+removed:contributions+commits;
+      const {added, removed, contributions, commits, count, level} = codingDay(data, date, work.get(date), lines);
       amount+=count;
       additions+=added;
       deletions+=removed;
@@ -174,7 +160,7 @@ async function init() {
       const breakdown = 'GitHub · '+label(contributions,'contribution')
         + (hasWork ? ' / Bitbucket · '+bbCount : '');
       const dailyLines = lines ? ' · +'+number(added)+' added · −'+number(removed)+' removed' : '';
-      paintDay(i,dayName.format(new Date(date))+dailyLines+(partial?' · Partial day':'')+'\n'+breakdown,count,levels);
+      paintDay(i,dayName.format(new Date(date))+dailyLines+(partial?' · Partial day':'')+'\n'+breakdown,level);
     }
     total.textContent=(lines?label(amount,'line')+' changed':label(amount,'contribution'))+' · '+label(active,'active day');
     if(lines) hint+='\n+'+number(additions)+' added · −'+number(deletions)+' removed';
@@ -205,7 +191,8 @@ async function init() {
       describe(null);
     }
   });
-  draw(hasWorkouts && new URLSearchParams(location.search).get('metric')==='fitness' ? 'fitness' : 'lines');
+  const metric = new URLSearchParams(location.search).get('metric');
+  draw(metric === 'contributions' || (hasWorkouts && metric === 'fitness') ? metric : 'lines');
   section.hidden=false;
   scroll.scrollLeft=scroll.scrollWidth;
   // A narrower viewport can clip a pinned day. Scroll only as far as needed.
