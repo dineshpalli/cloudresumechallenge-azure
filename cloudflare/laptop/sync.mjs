@@ -14,10 +14,11 @@ function status(stage) {
     new Date().toISOString()+' '+stage+'\n',{mode:0o600});
 }
 status('Checking local configuration');
-const {repos,emails} = JSON.parse(readFileSync(join(dir,'sources.json'),'utf8'));
+const {repos,emails,mirrorRemoteBranches=false} = JSON.parse(readFileSync(join(dir,'sources.json'),'utf8'));
+if (typeof mirrorRemoteBranches!=='boolean') throw Error('Expected a boolean mirrorRemoteBranches');
 const time=Date.now();
-status('Reading Git history');
-const days=collect(repos,emails,time);
+status(mirrorRemoteBranches?'Reading Git history and refreshing private mirrors':'Reading Git history');
+const days=collect(repos,emails,time,{mirrorDir:mirrorRemoteBranches ? join(dir,'mirrors') : undefined});
 status('Validating daily totals');
 const sql=snapshotSql(days,time);
 const sum = key => days.reduce((total,row) => total + row[key],0);

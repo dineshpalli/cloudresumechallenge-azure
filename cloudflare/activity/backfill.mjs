@@ -9,10 +9,14 @@ import {collect} from '../laptop/collect.mjs';
 
 const mode=process.argv[2]??'--preview';
 if (!['--preview','--publish'].includes(mode)) throw Error('Expected --preview or --publish');
-const {repos,emails}=JSON.parse(readFileSync(join(homedir(),'.config/portfolio-activity/sources.json'),'utf8'));
+const dir=join(homedir(),'.config/portfolio-activity');
+const {repos,emails,mirrorRemoteBranches=false}=JSON.parse(readFileSync(join(dir,'sources.json'),'utf8'));
+if (typeof mirrorRemoteBranches!=='boolean') throw Error('Expected a boolean mirrorRemoteBranches');
 const baseline=JSON.parse(readFileSync(new URL('./baseline.json',import.meta.url)));
 const now=Date.now();
-const bitbucket=collect(repos,emails,now,{fullHistory:true}).map(({date,commits,added,removed})=>
+const bitbucket=collect(repos,emails,now,{
+  fullHistory:true, mirrorDir:mirrorRemoteBranches ? join(dir,'mirrors') : undefined
+}).map(({date,commits,added,removed})=>
   ({date,contributions:commits,added,removed}));
 const github=await githubHistory(api,baseline,now);
 const commands=[];

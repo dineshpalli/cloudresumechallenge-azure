@@ -7,8 +7,8 @@ A portfolio on Cloudflare Pages with a visitor counter and a calendar that combi
 | Source | When it runs | What it counts |
 | --- | --- | --- |
 | [GitHub Worker](cloudflare/activity/worker.mjs) | Daily at 00:15 UTC, even when the laptop is off | GitHub profile contributions and lines changed on accessible GitHub branches |
-| [Bitbucket collector](cloudflare/laptop/collect.mjs) | On demand, or at login and 18:00 local time on a configured Mac | Authored, non-merge commits and lines changed across local and remote-tracking branches |
-| [Pages API](cloudflare/functions/api/activity.js) | When the page requests `GET /api/activity`, cached for five minutes | The latest GitHub snapshot plus matching Bitbucket days |
+| [Bitbucket collector](cloudflare/laptop/collect.mjs) | On demand, at login and hourly on a configured Mac | Authored, non-merge commits and lines changed on local branches, remote-tracking branches and optional private mirrors of Bitbucket branches |
+| [Pages API](cloudflare/functions/api/activity.js) | When the page requests `GET /api/activity` | The latest GitHub snapshot plus matching Bitbucket days |
 
 The [calendar](frontend/redesign/editorial/activity.js) shows **366 UTC dates** ending on the last successful GitHub sync. Hover, focus or tap a day to see each platform's share. Switch between two measures.
 
@@ -31,7 +31,7 @@ Start with a full clone of your own portfolio repository. The examples below use
 
 Anyone can read the daily counts by platform, including activity from private projects and unpushed Bitbucket commits. Even aggregate numbers can reveal **when** you worked and **how much** changed. Only include sources whose activity you are allowed to share.
 
-The Bitbucket collector sends dates, counts and a collection timestamp to D1. Clone paths, author emails, branch names, commit IDs, messages, file names and code stay on the machine. Keep the source list outside Git and the GitHub token in the Worker's secret store. The [setup guide](cloudflare/README.md) explains the additional public portfolio history and the private archive.
+The Bitbucket collector sends dates, counts and a collection timestamp to D1. Clone paths, author emails, branch names, commit IDs, messages, file names and code stay on the machine. Keep the source list and bare mirrors outside the portfolio checkout and the GitHub token in the Worker's secret store. The [setup guide](cloudflare/README.md) explains the additional public portfolio history and the private archive.
 
 ## Project history
 
